@@ -28,6 +28,7 @@ sys.path = original_path
 Align = build123d.Align
 Box = build123d.Box
 Cylinder = build123d.Cylinder
+Compound = build123d.Compound
 Polygon = build123d.Polygon
 Pos = build123d.Pos
 export_step = build123d.export_step
@@ -43,6 +44,7 @@ HEIGHT = 78
 DEPTH = 32
 WALL = 5
 CORNER_RADIUS = 8
+COVER_SPLIT_Z = 16
 
 
 def rounded_box(width, height, depth, radius):
@@ -66,7 +68,7 @@ def symbol_cutter(points, x, y):
 	return Pos(x, y, DEPTH + 3.5) * extrude(symbol, amount=2.5)
 
 
-def button_assembly(x,y, symbol):
+def button_assembly(x, y, symbol):
 	# The wide foot seats into the top wall; the smaller pin remains easy to press.
 	foot = Pos(x, y, DEPTH - 3) * Cylinder(
 		8, 5, align=(Align.CENTER, Align.CENTER, Align.MIN)
@@ -77,32 +79,14 @@ def button_assembly(x,y, symbol):
 	return foot + pin - symbol
 
 
-def build_player():
-	outer = rounded_box(WIDTH, HEIGHT, DEPTH, CORNER_RADIUS)
-	inner = Pos(WALL, WALL, WALL) * rounded_box(
-		WIDTH - 2 * WALL,
-		HEIGHT - 2 * WALL,
-		DEPTH - 2 * WALL-10,
-		CORNER_RADIUS - WALL,
+def button_hole(x, y):
+	return Pos(x, y, DEPTH - 3) * Cylinder(
+		8, 5, align=(Align.CENTER, Align.CENTER, Align.MIN)
 	)
 
-	player = outer - inner
 
-	# A shallow top recess accepts a simple cartridge, like a handheld game slot.
-	cartridge_pos = Pos(18, 43, DEPTH - 10)
-	cartridge_slot = cartridge_pos * Box(
-		62, 50, 5, align=(Align.MIN, Align.MIN, Align.MIN)
-	)
-	cartridge_see_through = Pos(24, 43, DEPTH - 5) * Box(
-		50, 50, 10, align=(Align.MIN, Align.MIN, Align.MIN)
-	)
-	player = player - cartridge_slot
-	player = player - cartridge_see_through
-
-	for hole in speaker_holes():
-		player = player - hole
-
-	play_sign = [( -3, -3), (4, 0), (-3, 3)]
+def button_specs():
+	play_sign = [(-3, -3), (4, 0), (-3, 3)]
 	pause_sign = [(-3, -3), (-1, -3), (-1, 3), (-3, 3)]
 	forward_sign = [(-4, -3), (-2, 0), (-4, 3)]
 	backward_sign = [(4, -3), (2, 0), (4, 3)]
@@ -113,25 +97,99 @@ def build_player():
 	forward_position = (74, buttons_y_pos)
 	backward_position = (55, buttons_y_pos)
 
-	buttons = [
-		button_assembly(play_position[0], play_position[1], symbol_cutter(play_sign, *play_position)),
-		button_assembly(
-			pause_position[0], pause_position[1],
-			symbol_cutter(pause_sign, *pause_position) + symbol_cutter(pause_sign, pause_position[0]+5, buttons_y_pos),
+	return [
+		("play_button", play_position, symbol_cutter(play_sign, *play_position)),
+		(
+			"pause_button",
+			pause_position,
+			symbol_cutter(pause_sign, *pause_position)
+			+ symbol_cutter(pause_sign, pause_position[0] + 5, buttons_y_pos),
 		),
-		button_assembly(
-			backward_position[0], backward_position[1],
-			symbol_cutter(backward_sign, backward_position[0]-5.5, backward_position[1]+0) + symbol_cutter(backward_sign, backward_position[0]-2, backward_position[1]+0),
+		(
+			"back_button",
+			backward_position,
+			symbol_cutter(backward_sign, backward_position[0] - 5.5, backward_position[1])
+			+ symbol_cutter(backward_sign, backward_position[0] - 2, backward_position[1]),
 		),
-		button_assembly(
-			forward_position[0], forward_position[1],
-			symbol_cutter(forward_sign, forward_position[0]+2, forward_position[1]+0) + symbol_cutter(forward_sign, forward_position[0]+5, forward_position[1]+0),
+		(
+			"forward_button",
+			forward_position,
+			symbol_cutter(forward_sign, forward_position[0] + 2, forward_position[1])
+			+ symbol_cutter(forward_sign, forward_position[0] + 5, forward_position[1]),
 		),
 	]
 
-	for button in buttons:
-		player = player + button
-	return player
+
+def housing_shell():
+	outer = rounded_box(WIDTH, HEIGHT, DEPTH, CORNER_RADIUS)
+	inner = Pos(WALL, WALL, WALL) * rounded_box(
+		WIDTH - 2 * WALL,
+		HEIGHT - 2 * WALL,
+		DEPTH - 2 * WALL - 10,
+		CORNER_RADIUS - WALL,
+	)
+	return outer - inner
+
+
+def build_back_cover(housing):
+	back_clip = Box(
+		WIDTH,
+		HEIGHT,
+		COVER_SPLIT_Z,
+		align=(Align.MIN, Align.MIN, Align.MIN),
+	)
+	return housing & back_clip
+
+
+def build_front_cover(housing):
+	front_clip = Pos(0, 0, COVER_SPLIT_Z) * Box(
+		WIDTH,
+		HEIGHT,
+		DEPTH - COVER_SPLIT_Z,
+		align=(Align.MIN, Align.MIN, Align.MIN),
+	)
+	front = housing & front_clip
+
+	# A shallow top recess accepts a simple cartridge, like a handheld game slot.
+	cartridge_pos = Pos(18, 43, DEPTH - 10)
+	cartridge_slot = cartridge_pos * Box(
+		62, 50, 5, align=(Align.MIN, Align.MIN, Align.MIN)
+	)
+	cartridge_see_through = Pos(24, 43, DEPTH - 5) * Box(
+		50, 50, 10, align=(Align.MIN, Align.MIN, Align.MIN)
+	)
+	front = front - cartridge_slot
+	front = front - cartridge_see_through
+
+	for hole in speaker_holes():
+		front = front - hole
+	for _, (x, y), _ in button_specs():
+		front = front - button_hole(x, y)
+	return front
+
+
+def build_buttons():
+	button_parts = []
+	for name, (x, y), symbol in button_specs():
+		button = button_assembly(x, y, symbol)
+		button.label = name
+		button_parts.append(button)
+	return button_parts
+
+
+def build_player():
+	housing = housing_shell()
+	back_cover = build_back_cover(housing)
+	front_cover = build_front_cover(housing)
+	back_cover.label = "back_cover"
+	front_cover.label = "front_cover"
+	button_parts = build_buttons()
+	buttons = Compound(button_parts, label="buttons", children=button_parts)
+	return Compound(
+		[back_cover, front_cover, buttons],
+		label="ulli_box",
+		children=[back_cover, front_cover, buttons],
+	)
 
 
 def main():
