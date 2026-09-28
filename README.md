@@ -107,3 +107,9 @@ Just as in the Tonniebox we put in nfc tags (here in the form of )
 
 - MCU code to handle wifi connection, read out nfc, read files and start/stop music
 - Webapp, or mobile app. Should allow for file transfer over wifi, (ullibox creates access point or in same wifi) or to sync with a given media server
+
+## Developmet
+
+All dependencies are in pyproject.toml. Therefore a simple `pip install .`  or `uv sync` should install everything that is needed. For easy development on the hardware side i suggest to use `OCP CAD Viewer` as VSCode extension. After that running `python hardware-design.py` should open an OCP CAD Viewer window and show the design as seen in this screenshot.
+
+![Development using OCP CAD Viewer](doc/OCP-CAD-viewer.png)
