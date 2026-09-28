@@ -31,6 +31,8 @@ Cylinder = build123d.Cylinder
 Compound = build123d.Compound
 Polygon = build123d.Polygon
 Pos = build123d.Pos
+Rot = build123d.Rot
+import_step = build123d.import_step
 export_step = build123d.export_step
 export_stl = build123d.export_stl
 extrude = build123d.extrude
@@ -62,63 +64,66 @@ def speaker_holes():
 			)
 	return holes
 
+class Button:
+	def __init__(self, name, x, y, symbol, x_offsets=(0,)):
+		self.name:str = name
+		self.x:float = x
+		self.y:float = y
+		self.symbol:list[tuple[float, float]] = symbol
+		self.x_offsets:list[float] = x_offsets
 
-def symbol_cutter(points, x, y):
-	symbol = make_face(Polygon(*points))
-	return Pos(x, y, DEPTH + 3.5) * extrude(symbol, amount=2.5)
+	def cut_out_symbol(self, x_offset: float = 0):
+		symbol = make_face(Polygon(*self.symbol))
+		return Pos(self.x + x_offset, self.y, DEPTH + 3.5) * extrude(
+			symbol, amount=2.5
+		)
+
+	def assembly(self):
+		# The wide foot seats into the top wall; the smaller pin remains easy to press.
+		foot = Pos(self.x, self.y, DEPTH - 3) * Cylinder(
+			8, 5, align=(Align.CENTER, Align.CENTER, Align.MIN)
+		)
+		pin = Pos(self.x, self.y, DEPTH - 1) * Cylinder(
+			5.5, 6, align=(Align.CENTER, Align.CENTER, Align.MIN)
+		)
+		cutters = Compound(
+			[self.cut_out_symbol(x_offset) for x_offset in self.x_offsets]
+		)
+		return foot + pin - cutters
+	
+	def hole(self):
+		return Pos(self.x, self.y, DEPTH - 3) * Cylinder(
+			8, 5, align=(Align.CENTER, Align.CENTER, Align.MIN)
+		)
 
 
-def button_assembly(x, y, symbol):
-	# The wide foot seats into the top wall; the smaller pin remains easy to press.
-	foot = Pos(x, y, DEPTH - 3) * Cylinder(
-		8, 5, align=(Align.CENTER, Align.CENTER, Align.MIN)
-	)
-	pin = Pos(x, y, DEPTH - 1) * Cylinder(
-		5.5, 6, align=(Align.CENTER, Align.CENTER, Align.MIN)
-	)
-	return foot + pin - symbol
+buttons_y_pos = 20
+play_button = Button("play_button", 17, buttons_y_pos, [(-3, -3), (4, 0), (-3, 3)])
+pause_button = Button(
+	"pause_button",
+	36,
+	buttons_y_pos,
+	[(-1, -3), (1, -3), (1, 3), (-1, 3)],
+	(-2.5, 2.5),
+)
+"""
+forward_button = Button(
+	"forward_button",
+	74,
+	buttons_y_pos,
+	[(-2, -3), (0, 0), (-2, 3)],
+	(0, 3),
+)
+backward_button = Button(
+	"back_button",
+	55,
+	buttons_y_pos,
+	[(2, -3), (0, 0), (2, 3)],
+	(-3, 0),
+)
+"""
 
-
-def button_hole(x, y):
-	return Pos(x, y, DEPTH - 3) * Cylinder(
-		8, 5, align=(Align.CENTER, Align.CENTER, Align.MIN)
-	)
-
-
-def button_specs():
-	play_sign = [(-3, -3), (4, 0), (-3, 3)]
-	pause_sign = [(-3, -3), (-1, -3), (-1, 3), (-3, 3)]
-	forward_sign = [(-4, -3), (-2, 0), (-4, 3)]
-	backward_sign = [(4, -3), (2, 0), (4, 3)]
-
-	buttons_y_pos = 20
-	play_position = (17, buttons_y_pos)
-	pause_position = (36, buttons_y_pos)
-	forward_position = (74, buttons_y_pos)
-	backward_position = (55, buttons_y_pos)
-
-	return [
-		("play_button", play_position, symbol_cutter(play_sign, *play_position)),
-		(
-			"pause_button",
-			pause_position,
-			symbol_cutter(pause_sign, *pause_position)
-			+ symbol_cutter(pause_sign, pause_position[0] + 5, buttons_y_pos),
-		),
-		(
-			"back_button",
-			backward_position,
-			symbol_cutter(backward_sign, backward_position[0] - 5.5, backward_position[1])
-			+ symbol_cutter(backward_sign, backward_position[0] - 2, backward_position[1]),
-		),
-		(
-			"forward_button",
-			forward_position,
-			symbol_cutter(forward_sign, forward_position[0] + 2, forward_position[1])
-			+ symbol_cutter(forward_sign, forward_position[0] + 5, forward_position[1]),
-		),
-	]
-
+buttons = [play_button, pause_button]
 
 def housing_shell():
 	outer = rounded_box(WIDTH, HEIGHT, DEPTH, CORNER_RADIUS)
@@ -163,18 +168,43 @@ def build_front_cover(housing):
 
 	for hole in speaker_holes():
 		front = front - hole
-	for _, (x, y), _ in button_specs():
-		front = front - button_hole(x, y)
+	for button in buttons:
+		front = front - button.hole()
 	return front
 
 
 def build_buttons():
 	button_parts = []
-	for name, (x, y), symbol in button_specs():
-		button = button_assembly(x, y, symbol)
-		button.label = name
-		button_parts.append(button)
+	for button in buttons:
+		part = button.assembly()
+		part.label = button.name
+		button_parts.append(part)
 	return button_parts
+
+
+def place_asset(filename, rotation, minimum, label):
+	asset = import_step(script_directory / "assets" / filename)
+	rotated_asset = Rot(*rotation) * asset
+	asset_minimum = rotated_asset.bounding_box().min
+	translation = tuple(
+		desired - actual for desired, actual in zip(minimum, asset_minimum)
+	)
+	placed_asset = Pos(*translation) * rotated_asset
+	placed_asset.label = label
+	return placed_asset
+
+
+def build_electronics():
+	# The RC522 lies directly below the cartridge wall, with its antenna facing it.
+	rc522 = place_asset("RC522.stp", (270, 0, 0), (25, 33, 8), "rc522")
+	dfplayer = place_asset(
+		"DFPlayer Mini Assem v1.step",
+		(90, 0, 0),
+		(85, 8, 5.2),
+		"dfplayer",
+	)
+	esp32 = place_asset("esp32.stp", (0, 0, 0), (85, 40, 8), "esp32")
+	return [rc522, dfplayer, esp32]
 
 
 def build_player():
@@ -185,10 +215,16 @@ def build_player():
 	front_cover.label = "front_cover"
 	button_parts = build_buttons()
 	buttons = Compound(button_parts, label="buttons", children=button_parts)
+	electronic_parts = build_electronics()
+	electronics = Compound(
+		electronic_parts,
+		label="electronics",
+		children=electronic_parts,
+	)
 	return Compound(
-		[back_cover, front_cover, buttons],
+		[back_cover, front_cover, buttons, electronics],
 		label="ulli_box",
-		children=[back_cover, front_cover, buttons],
+		children=[back_cover, front_cover, buttons, electronics],
 	)
 
 
