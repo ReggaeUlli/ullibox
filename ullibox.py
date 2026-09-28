@@ -196,7 +196,7 @@ def place_asset(filename, rotation, minimum, label):
 
 def build_electronics():
 	# The RC522 lies directly below the cartridge wall, with its antenna facing it.
-	rc522 = place_asset("RC522.stp", (270, 0, 0), (25, 33, 8), "rc522")
+	rc522 = place_asset("RC522.stp", (90,180, 0), (25, 33, 8), "rc522")
 	dfplayer = place_asset(
 		"DFPlayer Mini Assem v1.step",
 		(90, 0, 0),
