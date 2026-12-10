@@ -35,7 +35,7 @@ jobs:
         run: |
           uv run python hardware-design.py --no-show
           cd output
-          zip -j "ullibox-${GITHUB_REF_NAME}-print-files.zip" stl/*.stl ullibox_assembly.step
+          zip -j "ullibox-${GITHUB_REF_NAME}-print-files.zip" stl/*.stl ullibox_assembly.step ../doc/parts-list.md ../doc/prototype-1.md
 
       - name: Create release
         if: startsWith(github.ref, 'refs/tags/')
@@ -47,4 +47,6 @@ jobs:
             --generate-notes \
             output/ullibox-*-print-files.zip \
             output/stl/*.stl \
-            output/ullibox_assembly.step
+            output/ullibox_assembly.step \
+            doc/parts-list.md \
+            doc/prototype-1.md

@@ -12,7 +12,7 @@ audio files from its microSD card.
 
 **Prototype 1** is fully modelled, every part has been checked for fit, and
 all printed parts print without supports. The build guide covers the parts
-list, wiring, print settings and assembly: [doc/prototype-1.md](doc/prototype-1.md).
+list ([doc/parts-list.md](doc/parts-list.md)), wiring, print settings and assembly: [doc/prototype-1.md](doc/prototype-1.md).
 
 ## Hardware overview
 
@@ -59,7 +59,7 @@ the top of `hardware-design.py`.
 
 Every push and pull request runs the fit check in GitHub Actions. To publish
 print files, push a tag – the workflow builds the STLs and the STEP assembly
-and attaches them to a GitHub Release:
+and attaches them, the parts list and the build guide to a GitHub Release:
 
 ```
 git tag v0.1.0
