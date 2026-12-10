@@ -62,8 +62,8 @@ print files, push a tag – the workflow builds the STLs and the STEP assembly
 and attaches them, the parts list and the build guide to a GitHub Release:
 
 ```
-git tag v0.1.0
-git push origin v0.1.0
+git tag 0.2
+git push origin 0.2
 ```
 
 For easy development on the hardware side, use the `OCP CAD Viewer` VS Code
