@@ -31,7 +31,7 @@ USB-C ──► LOLIN S3 Pro ──┬── SPI ──┬── microSD (onboar
            charger) ◄─── LiPo 3000 mAh
                          ├── I²S ───── MAX98357A ── 4 Ω speaker
                          ├── GPIO ──── 2 buttons, EC11 encoder
-                         └── GPIO ──── PL9823 status LED
+                         └── GPIO ──── RGB status LED
 ```
 
 ## Software (planned)
