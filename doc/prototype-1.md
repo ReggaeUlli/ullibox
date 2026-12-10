@@ -59,7 +59,7 @@ slot and the RC522.
 | SPI MOSI | RC522 MOSI | 11 | shared |
 | SPI MISO | RC522 MISO | 13 | shared |
 | SD card CS | (onboard) | 46 | fixed by the board |
-| RC522 chip select | RC522 SDA | 10 | |
+| RC522 chip select | RC522 SDA | 10 | 10 kΩ pull-up to 3V3 |
 | RC522 reset / power-down | RC522 RST | 9 | pull low in sleep (≈ µA) |
 | I²S bit clock | amp BCLK | 15 | |
 | I²S word select | amp LRC | 16 | |
@@ -69,20 +69,27 @@ slot and the RC522.
 | Pause button | switch → GND | 5 | internal pull-up, wake from deep sleep |
 | Encoder A / B | EC11 A, B → GND common | 6, 7 | internal pull-ups |
 | Encoder push | EC11 SW → GND | 8 | |
-| Status LED data | PL9823 DIN | 14 | |
+| Status LED red / green / blue | RGB LED via 150 / 33 / 33 Ω | 14, 21, 47 | common cathode → GND, PWM |
 | Battery voltage | 100 k / 100 k divider | 1 | ADC1, reads half of V_BAT |
 
 Power:
 
 * LiPo → battery connector of the LOLIN board (charged over USB‑C, 500 mA,
   ≈ 6–7 h from empty).
-* Amp VIN, LED VDD and the divider come straight from the battery + (splice
-  into the battery lead). The amp then delivers ~1.5 W into 4 Ω – loud enough
-  for a child's room.
+* Amp VIN and the divider come straight from the battery + (JST‑PH pigtail
+  splice in the battery lead). 470 µF across amp VIN/GND. The amp then
+  delivers ~1.5 W into 4 Ω – loud enough for a child's room.
+* The status LED runs from 3.3 V GPIOs (no addressable LED: they need ≥ 4.5 V).
+* The 3.3 V regulator on the board (ME6211) needs some headroom: below about
+  3.5 V battery the firmware should stop playback and go to sleep.
 * RC522 VCC → 3V3 pin of the board (never 5 V).
 * GPIOs 9 and 10 are on the board's I²C connector, which we don't use.
   Avoid 0, 3, 45, 46 (strapping), 19/20 (USB), 35–37 (PSRAM) and 38 (onboard
   RGB LED).
+
+Init order for the shared SPI bus: keep RC522 CS high (pull-up), initialise
+the SD card first, then the RC522. Use a mutex around SPI access and run the
+RC522 at ≤ 10 MHz.
 
 There is no hardware power switch: the firmware should go to deep sleep after a
 few idle minutes (RC522 RST low, amp SD low) and wake on the play button.

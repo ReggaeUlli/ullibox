@@ -158,7 +158,7 @@ ENC_FLAT_L = 7.0  # length of the D-flat at the shaft tip
 ENC_HOLE_D = 7.4
 KNOB_D, KNOB_H, KNOB_GAP = 24.0, 15.0, 0.6
 
-# Status LED: 5 mm addressable RGB LED (PL9823 / WS2812 compatible) --------
+# Status LED: 5 mm RGB LED, common cathode, driven from 3.3 V GPIOs ---------
 LED = (80.0, 24.0)
 
 # Screws front plate <-> body: M3 x 12 countersunk from the back -----------
