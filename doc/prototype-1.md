@@ -17,7 +17,7 @@ everything still fits.
 
 ## What changed compared to the first sketch
 
-* **Bigger box: 136 × 100 × 30 mm** (was 120 × 78 × 32). The old interior was
+* **Bigger box: 146 × 100 × 30 mm** (was 120 × 78 × 32). The old interior was
   only 12 mm deep and the battery, speaker, amp, charger and switches were not
   modelled. A 3000 mAh LiPo (60 × 50 mm) and a 40 mm speaker (20 mm deep) do
   not fit next to the RC522 in the old footprint.
@@ -37,7 +37,10 @@ everything still fits.
   tactile switches on a small perfboard (before, the caps were plugs without a
   switch and with zero clearance).
 * **Volume:** EC11 rotary encoder with push switch (software volume limit for
-  kids, push = play/pause or power).
+  kids, push = play/pause). The 36 mm knob is larger than a small-parts test
+  cylinder and locked with a set screw.
+* **Wi‑Fi antenna:** 10 mm free space between the ESP32 antenna and the
+  battery, checked by the fit check.
 * **Cartridge slot:** the card slides in from the top as before, but the
   channel floor is now a separate *NFC carrier* plate. The RC522 is mounted
   back-side-up directly behind it, so the tag is ~3 mm from the antenna.
@@ -71,6 +74,7 @@ slot and the RC522.
 | Encoder push | EC11 SW → GND | 8 | |
 | Status LED red / green / blue | RGB LED via 150 / 33 / 33 Ω | 14, 21, 47 | common cathode → GND, PWM |
 | Battery voltage | 100 k / 100 k divider | 1 | ADC1, reads half of V_BAT |
+| USB power sense | 56 k (top) / 100 k (bottom) divider from the board's **VIN** pin | 2 | ~3.2 V when USB is plugged in; wakes the box and shows the charge state |
 
 Power:
 
@@ -91,8 +95,13 @@ Init order for the shared SPI bus: keep RC522 CS high (pull-up), initialise
 the SD card first, then the RC522. Use a mutex around SPI access and run the
 RC522 at ≤ 10 MHz.
 
-There is no hardware power switch: the firmware should go to deep sleep after a
-few idle minutes (RC522 RST low, amp SD low) and wake on the play button.
+Before wiring the USB sense divider, measure the board's VIN pin: it should be
+~5 V with USB plugged in and ~0 V on battery only. If it shows battery voltage
+without USB, leave the divider out – everything else works, only the charge
+LED and wake-on-plug-in don't.
+
+There is no hardware power switch: the firmware goes to deep sleep after five
+idle minutes (RC522 RST low, amp SD low) and wakes on any button.
 With the board's LDO and LEDs the sleep current is probably in the 0.1–1 mA
 range, i.e. weeks to months on one charge – measure it on your prototype.
 
@@ -101,7 +110,9 @@ normal volume → 10–15 h of playback per charge.
 
 ## Printing
 
-PLA or PETG, 0.4 mm nozzle, 0.2 mm layers. All parts fit a 180 × 180 mm bed.
+**PETG** recommended (PLA works for a first test fit), 0.4 mm nozzle, 0.2 mm
+layers. PETG is tougher when the box is dropped and doesn't soften at 55 °C
+like PLA (a car in summer). All parts fit a 180 × 180 mm bed.
 The STL files in `output/stl/` are already rotated into print orientation.
 
 | Part | Orientation (already in the STL) | Supports | Notes |
@@ -110,7 +121,7 @@ The STL files in `output/stl/` are already rotated into print orientation.
 | `front_plate` | face down | none | the screw bosses are 25 mm tall columns – use 3 perimeters |
 | `nfc_carrier` | card side down | none | 100 % infill (it's thin) |
 | `button_play`, `button_pause` | top down | none | the 2 mm flange overhang prints fine |
-| `volume_knob` | as is | none | |
+| `volume_knob` | as is | none | the set-screw hole is horizontal; M3 set screws cut their own thread in PETG |
 | `cartridge` | back down | none | print one per story, add a label in the front recess |
 
 ## Assembly
@@ -124,13 +135,30 @@ The STL files in `output/stl/` are already rotated into print orientation.
 3. **Speaker:** place it into the square fence, screw it on with 4 × M2.5 × 4.
 4. **Buttons:** insert both caps from the inside, then screw the switch board
    onto the two standoffs (switch actuators centred under the caps).
-5. **Encoder:** through the hole, nut on the front, then push the knob on.
+5. **Encoder:** through the hole, nut on the front, then push the knob on and
+   tighten the M3 set screw onto the flat of the shaft.
 6. **LED:** press it into the holder tube from inside, a drop of hot glue.
 7. **Body:** press the LOLIN board into the cradle, USB‑C through the wall
    opening. Stick the amp into its frame with foam tape. Put the battery into
    its pocket (foam tape, never squeeze or pierce a LiPo).
 8. Wire everything (table above), flash a test firmware, test.
 9. Close with 4 × M3 × 12 from the back.
+
+## Child safety
+
+* **No shock risk:** the highest voltage anywhere is 5 V (USB) / 4.2 V
+  (battery), nothing connects to mains power.
+* **Small parts:** buttons are held by a flange from inside, the knob (36 mm)
+  is larger than the 31.7 mm small-parts test cylinder and screwed on,
+  cartridges are 58 × 64 mm, the LED is glued in flush. The box only opens
+  with a screwdriver.
+* **Battery:** use a LiPo with protection board. The board's charger has no
+  temperature sensor – charge on a shelf or desk, not in a bed or under a
+  blanket. The battery sits in its own pocket; never squeeze or pierce it.
+* **Hearing:** the firmware caps the volume (`VOLUME_MAX` in
+  `firmware/include/config.h`).
+* **Material:** PETG (see printing).
+* This is a homemade device for your own family, not a certified toy.
 
 ## Measure before you print
 

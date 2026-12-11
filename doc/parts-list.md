@@ -16,17 +16,20 @@ Build guide (wiring, printing, assembly): [prototype-1.md](prototype-1.md)
 | 1 | Resistor 150 Ω, 2 × resistor 33 Ω | LED: red / green + blue |
 | 1 | microSD card 32–64 GB | FAT32 |
 | 2 | Resistor 100 kΩ | Battery voltage divider |
+| 1 | Resistor 56 kΩ + 1 × 100 kΩ | USB‑power sense divider from the board's VIN pin (charge LED, wake on plug-in) |
 | 1 | Capacitor 100 nF ceramic | Across the lower divider resistor (stable ADC reading) |
 | 1 | Resistor 10 kΩ | Pull-up on RC522 SDA/CS → 3V3, keeps the reader off the SPI bus during boot |
 | 1 | Electrolytic capacitor 470 µF, ≥ 6.3 V | On the amp VIN/GND pins, buffers bass peaks |
 | 1 | JST‑PH 2.0 2‑pin pigtails, 1 male + 1 female | Splice the battery lead for the amp and divider without cutting the battery cable |
 | 1 | USB‑C to USB‑C cable + USB‑A to USB‑C cable | For phone, PC and charger |
 | 4 | M3 × 12 countersunk screw | Body → front plate |
+| 1 | M3 × 4 set screw (grub screw) | Locks the volume knob on the shaft so it can't be pulled off |
 | 4 | M2 × 6 self-tapping screw | NFC carrier → front plate |
 | 2 | M2 × 6 self-tapping screw | Switch board → standoffs |
 | 4 | M2.5 × 4 screw | Speaker (must be ≤ 4 mm, the front is only 3.9 mm thick there) |
 | n | NTAG215 stickers, 25 mm round | One per cartridge |
 | – | Silicone wire 26–28 AWG, foam tape, hot glue | |
+| – | **PETG** filament | Recommended for body, front plate and knob: tougher than PLA and doesn't soften in a warm car |
 
 Printed parts (STL files in the release, or `output/stl/` after running `hardware-design.py`):
 body, front_plate, nfc_carrier, button_play, button_pause, volume_knob, cartridge (one per story).
