@@ -23,7 +23,7 @@ list ([doc/parts-list.md](doc/parts-list.md)), wiring, print settings and assemb
 | Audio | MAX98357A I²S amplifier + 40 mm 4 Ω / 3 W speaker |
 | Power | 3.7 V 3000 mAh LiPo (≈ 10–15 h playback) |
 | Controls | 2 buttons (play, pause), EC11 rotary encoder for volume (with push), RGB status LED |
-| Enclosure | 136 × 100 × 30 mm, body + front plate, 4 × M3 |
+| Enclosure | 146 × 100 × 30 mm, body + front plate, 4 × M3, PETG recommended |
 
 ```
 USB-C ──► LOLIN S3 Pro ──┬── SPI ──┬── microSD (onboard)
@@ -34,12 +34,19 @@ USB-C ──► LOLIN S3 Pro ──┬── SPI ──┬── microSD (onboar
                          └── GPIO ──── RGB status LED
 ```
 
-## Software (planned)
+## Firmware
 
-- MCU firmware: read NFC, play the files that belong to a tag, buttons/volume,
-  deep sleep, USB mass storage for copying files from a PC
-- Web app or mobile app: file transfer over Wi‑Fi (the box opens an access
-  point or joins the home Wi‑Fi), or sync with a media server
+[firmware/](firmware/README.md) – PlatformIO project for the LOLIN S3 Pro:
+
+- each NFC card plays its own folder on the SD card and resumes where it stopped
+- volume knob with a hard cap for children's ears
+- USB-C: shows up as a USB drive on a computer or phone to copy files
+- Wi‑Fi: upload page on the box's own access point
+- deep sleep after 5 idle minutes, low-battery cutoff, charge indication
+
+Every release contains the ready-to-flash firmware (`ullibox-firmware-full.bin`).
+The firmware compiles in CI but hasn't run on real hardware yet – expect
+some fixes when the first box is assembled.
 
 ## Development
 
@@ -59,7 +66,8 @@ the top of `hardware-design.py`.
 
 Every push and pull request runs the fit check in GitHub Actions. To publish
 print files, push a tag – the workflow builds the STLs and the STEP assembly
-and attaches them, the parts list and the build guide to a GitHub Release:
+and attaches them, the firmware, the parts list and the build guides to a GitHub
+Release:
 
 ```
 git tag 0.2

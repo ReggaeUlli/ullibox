@@ -55,7 +55,7 @@ C_C_MIN = (Align.CENTER, Align.CENTER, Align.MIN)
 # ---------------------------------------------------------------------------
 
 # Enclosure ------------------------------------------------------------------
-W, H, D = 136.0, 100.0, 30.0  # outer size
+W, H, D = 146.0, 100.0, 30.0  # outer size
 WALL = 2.4  # side walls (6 perimeters at 0.4 mm nozzle)
 FLOOR = 2.4  # back of the body
 PANEL = 2.4  # front plate
@@ -105,7 +105,7 @@ SPK = 40.0
 SPK_DEPTH = 20.0
 SPK_HOLE_PITCH = 32.5  # M2.5 holes, square pattern
 SPK_GASKET = 1.5  # spacer / seal between front plate and speaker
-SPK_X0, SPK_Y0 = 88.0, 54.0
+SPK_X0, SPK_Y0 = 98.0, 54.0
 SPK_C = (SPK_X0 + SPK / 2, SPK_Y0 + SPK / 2)
 GRILLE_D, GRILLE_HOLE, GRILLE_PITCH = 33.0, 2.4, 4.0
 
@@ -129,7 +129,7 @@ USB_RECESS = (15.0, 10.0)  # outside pocket for the plug over-mould
 USB_RECESS_DEPTH = 1.4  # leaves 1.0 mm of wall around the receptacle
 
 # MAX98357A breakout (19.4 x 17.8, with screw terminal) ---------------------
-AMP_X0, AMP_Y0 = 92.0, 34.0
+AMP_X0, AMP_Y0 = 102.0, 34.0
 AMP_L, AMP_W, AMP_H = 19.4, 17.8, 12.0
 
 # Buttons: printed caps on 12 x 12 x 7.3 mm tactile switches ---------------
@@ -150,19 +150,27 @@ BTN_PCB_T = 1.6
 BTN_PCB_HOLES = [(35.5, 13.0), (35.5, 35.0)]  # M2 x 6 self-tapping
 
 # Volume: EC11 rotary encoder with push switch, 15 mm D-shaft ---------------
-ENC = (110.0, 24.0)
+ENC = (120.0, 24.0)
 ENC_BODY = (12.4, 13.2, 6.6)
 ENC_BUSHING_D, ENC_BUSHING_L = 7.0, 7.0
 ENC_SHAFT_D, ENC_SHAFT_L = 6.0, 15.0  # L measured from the mounting face
 ENC_FLAT_L = 7.0  # length of the D-flat at the shaft tip
 ENC_HOLE_D = 7.4
-KNOB_D, KNOB_H, KNOB_GAP = 24.0, 15.0, 0.6
+# Child safety: the knob is larger than the 31.7 mm small-parts cylinder and
+# locked on the D-flat with an M3 set screw, so it cannot be pulled off.
+KNOB_D, KNOB_H, KNOB_GAP = 36.0, 14.0, 0.6
+KNOB_SET_SCREW_D = 2.5  # pilot for an M3 set screw (self-threading)
 
 # Status LED: 5 mm RGB LED, common cathode, driven from 3.3 V GPIOs ---------
 LED = (80.0, 24.0)
 
 # Screws front plate <-> body: M3 x 12 countersunk from the back -----------
-SCREWS = [(6.6, 62.0), (130.0, 44.0), (83.0, 93.0), (83.0, 41.0)]
+SCREWS = [(6.6, 62.0), (140.0, 44.0), (88.0, 93.0), (88.0, 41.0)]
+
+# Wi-Fi: keep metal (battery, speaker, amp) away from the module antenna,
+# which sits at the end of the board opposite the USB-C port.
+ANTENNA_CLEAR = 10.0  # mm in front of the board end
+ANTENNA_LEN = 7.0  # antenna area on the module
 SCREW_BOSS_D, SCREW_PILOT_D, SCREW_CLEAR_D, SCREW_HEAD_D = 6.0, 2.5, 3.4, 6.6
 
 
@@ -210,6 +218,8 @@ class Component:
 	name: str
 	keepout: Part
 	detail: Part | None = None
+	clearance_only: bool = False  # zone for other electronics only (e.g. antenna)
+	ignore: tuple[str, ...] = ()
 
 
 def rc522_keepout() -> Part:
@@ -259,6 +269,13 @@ def mcu_keepout() -> Part:
 	return board + receptacle
 
 
+def antenna_clearance() -> Part:
+	"""No metal (battery, amp, speaker, wires bundles) near the Wi-Fi antenna."""
+	z0 = FLOOR
+	z1 = MCU_Z_PCB + MCU_PCB_T + 8.0
+	return block(MCU_X0 - ANTENNA_CLEAR, MCU_Y0, z0, MCU_X0 + ANTENNA_LEN, MCU_Y0 + MCU_W, z1)
+
+
 def usb_plug_keepout() -> Part:
 	"""USB-C plug: metal shell inside the wall, over-mould outside."""
 	usb_y, usb_z = USB_C
@@ -305,6 +322,7 @@ def build_components(detail: bool) -> list[Component]:
 		Component("battery_3000mAh", block(BAT_X0, BAT_Y0, FLOOR, BAT_X0 + BAT_L, BAT_Y0 + BAT_W, FLOOR + BAT_T)),
 		Component("lolin_s3_pro", mcu_keepout()),
 		Component("usb_c_plug", usb_plug_keepout()),
+		Component("wifi_antenna_clearance", antenna_clearance(), clearance_only=True, ignore=("lolin_s3_pro",)),
 		Component("max98357a", block(AMP_X0, AMP_Y0, FLOOR, AMP_X0 + AMP_L, AMP_Y0 + AMP_W, FLOOR + AMP_H)),
 		Component("speaker_40mm", speaker_keepout()),
 		Component("rc522", rc522_keepout(), rc522_detail() if detail else None),
@@ -491,15 +509,19 @@ def build_knob() -> Part:
 	z0 = D + KNOB_GAP
 	knob = rod(x, y, z0, z0 + KNOB_H, KNOB_D)
 	knob = fillet(knob.edges().group_by(Axis.Z)[-1], 2.0)
-	for i in range(24):  # grip ridges
-		knob = knob - (Pos(x, y, z0 - 1) * Rot(0, 0, i * 15) * Pos(KNOB_D / 2 + 0.6, 0, 0) * Cylinder(1.2, KNOB_H - 2, align=C_C_MIN))
+	for i in range(30):  # grip ridges
+		knob = knob - (Pos(x, y, z0 - 1) * Rot(0, 0, i * 12) * Pos(KNOB_D / 2 + 0.6, 0, 0) * Cylinder(1.2, KNOB_H - 2, align=C_C_MIN))
 	knob = knob - rod(x, y, z0 - 1, D + 2.0 + 1.1, 12.5)  # nut recess
 	knob = knob - rod(x, y, z0 - 1, Z_PANEL + ENC_BUSHING_L + 0.6, ENC_BUSHING_D + 0.8)  # bushing
 	shaft_top = Z_PANEL + ENC_SHAFT_L
-	bore = rod(x, y, z0 - 1, shaft_top + 1.0, ENC_SHAFT_D + 0.3)
+	bore = rod(x, y, z0 - 1, shaft_top + 0.5, ENC_SHAFT_D + 0.3)
 	flat = block(x - 5, y + 1.6, shaft_top - ENC_FLAT_L + 0.5, x + 5, y + 5, shaft_top + 1.0)  # D-flat (shaft: 4.5 mm)
 	knob = knob - (bore - flat)
-	knob = knob - rod(x, y + 0.5 * KNOB_D / 2 + 2, z0 + KNOB_H - 0.8, z0 + KNOB_H + 1, 2.0)  # marker dot
+	# set screw onto the D-flat
+	z_screw = shaft_top - ENC_FLAT_L / 2
+	screw = Pos(x, y, z_screw) * Rot(-90, 0, 0) * Cylinder(KNOB_SET_SCREW_D / 2, KNOB_D, align=C_C_MIN)
+	knob = knob - screw
+	knob = knob - rod(x, y - KNOB_D / 2 + 5, z0 + KNOB_H - 0.8, z0 + KNOB_H + 1, 3.0)  # marker dot
 	return knob
 
 
@@ -560,9 +582,14 @@ def bbox_overlap(a, b) -> bool:
 def check_fit(printed: dict[str, Part], components: list[Component], tolerance=0.01) -> list[str]:
 	solids = {f"part:{k}": v for k, v in printed.items()}
 	solids.update({f"elec:{c.name}": c.keepout for c in components})
+	skip = set()
+	for c in components:
+		if c.clearance_only:
+			skip.update(frozenset((f"elec:{c.name}", f"part:{p}")) for p in printed)
+		skip.update(frozenset((f"elec:{c.name}", f"elec:{o}")) for o in c.ignore)
 	problems = []
 	for (na, a), (nb, b) in itertools.combinations(solids.items(), 2):
-		if not bbox_overlap(a, b):
+		if frozenset((na, nb)) in skip or not bbox_overlap(a, b):
 			continue
 		volume = (a & b).volume
 		if volume > tolerance:
@@ -588,6 +615,8 @@ def export(printed: dict[str, Part], components: list[Component]):
 		export_stl(to_print_orientation(name, part), str(OUT / "stl" / f"{name}.stl"))
 		export_stl(part, str(OUT / "assembly" / f"part_{name}.stl"))
 	for c in components:
+		if c.clearance_only:
+			continue
 		export_stl(c.detail if c.detail is not None else c.keepout, str(OUT / "assembly" / f"elec_{c.name}.stl"))
 	export_step(assembly(printed, components), str(OUT / "ullibox_assembly.step"))
 
@@ -599,6 +628,8 @@ def assembly(printed: dict[str, Part], components: list[Component]) -> Compound:
 		parts.append(part)
 	elec = []
 	for c in components:
+		if c.clearance_only:
+			continue
 		shape = c.detail if c.detail is not None else c.keepout
 		shape.label = c.name
 		elec.append(shape)

@@ -82,12 +82,12 @@ def shot(meshes, file, camera, opacity=None, offsets=None, size=(1400, 1000)):
 def main():
 	DOC.mkdir(exist_ok=True)
 	everything = load()
-	centre = (68, 50, 15)
+	centre = (73, 50, 15)
 	# front view, standing upright (y is up)
 	shot(everything, "proto1_front.png", [(170, -120, 230), centre, (0, 1, 0)])
 	# x-ray: transparent shell
 	xray = {k: v for k, v in everything.items() if k != "usb_c_plug"}
-	shot(xray, "proto1_xray.png", [(68, 50, 260), centre, (0, 1, 0)], opacity={"part_body": 0.15, "part_front_plate": 0.12})
+	shot(xray, "proto1_xray.png", [(73, 50, 270), centre, (0, 1, 0)], opacity={"part_body": 0.15, "part_front_plate": 0.12})
 	# inside of the body (front plate removed)
 	inside = {k: v for k, v in everything.items() if k in ("part_body", "elec_battery_3000mAh", "elec_lolin_s3_pro", "elec_max98357a", "elec_usb_c_plug")}
 	shot(inside, "proto1_body_inside.png", [(68, -60, 220), (68, 50, 5), (0, 1, 0)])
