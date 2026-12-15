@@ -8,6 +8,18 @@ Just like on the Toniebox, you insert an NFC tag – here in the form of a small
 printed cartridge with an NTAG215 sticker – and the box plays the matching
 audio files from its microSD card.
 
+Everything – print files, parts list, firmware – is free and open. If you'd
+rather not build it all yourself, three packs are planned (prices to be
+announced):
+
+- **Prebuilt** – fully assembled and tested, ready to play
+- **Kit** – all parts plus the printed case; soldering and screwing is up to you
+- **Electronics only** – for everyone who prints the case themselves
+
+Please only put recordings on the box that you own or that are freely
+available (your own CDs and cassettes, purchased downloads, self-recorded
+stories, public-domain tales).
+
 ![Prototype 1](doc/proto1_front.png)
 
 **Prototype 1** is fully modelled, every part has been checked for fit, and
@@ -47,6 +59,19 @@ USB-C ──► LOLIN S3 Pro ──┬── SPI ──┬── microSD (onboar
 Every release contains the ready-to-flash firmware (`ullibox-firmware-full.bin`).
 The firmware compiles in CI but hasn't run on real hardware yet – expect
 some fixes when the first box is assembled.
+
+## Website
+
+[site/](site/index.html) is the German project page: the idea, a playful cost
+calculator, how it works, controls, safety and the planned packs. It is a single
+static HTML file with one image (`site/img/hero.png`, rendered by
+`tools/render.py`), so it can be served by GitHub Pages as soon as the repository
+is public.
+
+## Support
+
+If you like the Ullibox, you can buy me a coffee via PayPal – every euro goes
+into filament and the next prototype. (Link follows.)
 
 ## Development
 
