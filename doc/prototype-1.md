@@ -19,7 +19,7 @@ everything still fits.
 
 * **Bigger box: 146 × 100 × 30 mm** (was 120 × 78 × 32). The old interior was
   only 12 mm deep and the battery, speaker, amp, charger and switches were not
-  modelled. A 3000 mAh LiPo (60 × 50 mm) and a 40 mm speaker (20 mm deep) do
+  modelled. A 2500–3000 mAh LiPo (50 × 60 mm) and a 40 mm speaker (20 mm deep) do
   not fit next to the RC522 in the old footprint.
 * **2.4 mm walls** instead of 5 mm (6 perimeters with a 0.4 mm nozzle; plenty
   for a kids' toy, and it gives back 5 mm of depth).

@@ -109,9 +109,11 @@ SPK_X0, SPK_Y0 = 98.0, 54.0
 SPK_C = (SPK_X0 + SPK / 2, SPK_Y0 + SPK / 2)
 GRILLE_D, GRILLE_HOLE, GRILLE_PITCH = 33.0, 2.4, 4.0
 
-# Battery: 3.7 V 3000 mAh LiPo, nominal 8 x 50 x 60 (+1 mm tolerance) ------
+# Battery: any 50 x 60 mm LiPo pouch with JST-PH and protection board ------
+# Reference: PKCELL LP785060 2500 mAh, max. 63 x 51 x 8.1 mm. Also fits the
+# common 755060 (3000 mAh, 7.5 x 50 x 60) and 805060 (8 x 50 x 60) packs.
 BAT_X0, BAT_Y0 = 4.0, 4.0
-BAT_L, BAT_W, BAT_T = 61.0, 51.0, 9.0
+BAT_L, BAT_W, BAT_T = 63.5, 51.5, 8.6
 
 # LOLIN S3 Pro (ESP32-S3, USB-C, microSD, LiPo charger), 65.3 x 25.4 -------
 MCU_L, MCU_W = 65.3, 25.4
