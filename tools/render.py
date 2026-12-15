@@ -13,13 +13,13 @@ ASM = ROOT / "output" / "assembly"
 DOC = ROOT / "doc"
 
 COLORS = {
-	"part_body": "#f2b632",
-	"part_front_plate": "#f7c95c",
-	"part_nfc_carrier": "#d9d9d9",
-	"part_button_play": "#e05a47",
-	"part_button_pause": "#3c8dd6",
-	"part_volume_knob": "#5bb36a",
-	"part_cartridge": "#8e6cc9",
+	"part_body": "#f4d58d",
+	"part_front_plate": "#f8e2a6",
+	"part_nfc_carrier": "#e6e4ee",
+	"part_button_play": "#f29a8c",
+	"part_button_pause": "#8fbfe6",
+	"part_volume_knob": "#9fd8b5",
+	"part_cartridge": "#c3b2ea",
 	"elec_battery_3000mAh": "#555555",
 	"elec_lolin_s3_pro": "#7a3fa0",
 	"elec_usb_c_plug": "#222222",
@@ -61,7 +61,7 @@ def load(names=None):
 
 def shot(meshes, file, camera, opacity=None, offsets=None, size=(1400, 1000)):
 	plotter = pv.Plotter(off_screen=True, window_size=size)
-	plotter.set_background("#2b2b2b")
+	plotter.set_background("#f6f1fb")
 	for name, mesh in meshes.items():
 		if offsets:
 			mesh = mesh.translate((0, 0, offsets.get(name, 0)), inplace=False)
