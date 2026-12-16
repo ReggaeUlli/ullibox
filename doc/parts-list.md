@@ -7,7 +7,7 @@ Build guide (wiring, printing, assembly): [prototype-1.md](prototype-1.md)
 | 1 | LOLIN S3 Pro (ESP32‑S3, 16 MB flash, 8 MB PSRAM) | 65.3 × 25.4 mm, USB‑C, microSD slot, 500 mA LiPo charger, battery JST‑PH 2.0 |
 | 1 | RC522 RFID module (13.56 MHz) | Do **not** solder the pin header (see assembly) |
 | 1 | MAX98357A I²S amp breakout (Adafruit 3006 or clone) | 19.4 × 17.8 mm |
-| 1 | Speaker 4 Ω 3 W, 40 × 40 mm square frame, ≤ 20 mm deep | Hole pitch 32.5 mm (M2.5) |
+| 1 | Speaker 4 Ω 3 W, 40 × 40 mm square frame, ≤ 20 mm deep | Hole pitch 32.5 mm (M2.5 holes); held by heat-staked pegs, no screws |
 | 1 | LiPo 3.7 V **PKCELL LP785060, 2500 mAh**, JST‑PH 2.0, with protection board (max. 63 × 51 × 8.1 mm) | Reference battery, e.g. Kiwi Electronics, BerryBase, TinyTronics. 755060 (3000 mAh) and 805060 packs fit the same pocket. **Check the plug polarity against the board before connecting!** |
 | 1 | EC11 rotary encoder with switch, 15 mm D‑shaft, M7 bushing | Snip off the small anti-rotation tab or drill a hole for it |
 | 2 | Tactile switch 12 × 12 × 7.3 mm | |
@@ -22,11 +22,8 @@ Build guide (wiring, printing, assembly): [prototype-1.md](prototype-1.md)
 | 1 | Electrolytic capacitor 470 µF, ≥ 6.3 V | On the amp VIN/GND pins, buffers bass peaks |
 | 1 | JST‑PH 2.0 2‑pin pigtails, 1 male + 1 female | Splice the battery lead for the amp and divider without cutting the battery cable |
 | 1 | USB‑C to USB‑C cable + USB‑A to USB‑C cable | For phone, PC and charger |
-| 4 | M3 × 12 countersunk screw | Body → front plate |
-| 1 | M3 × 4 set screw (grub screw) | Locks the volume knob on the shaft so it can't be pulled off |
-| 4 | M2 × 6 self-tapping screw | NFC carrier → front plate |
-| 2 | M2 × 6 self-tapping screw | Switch board → standoffs |
-| 4 | M2.5 × 4 screw | Speaker (must be ≤ 4 mm, the front is only 3.9 mm thick there) |
+| 5 | M3 × 12 countersunk screw | 4 × body → front plate, 1 × locks the volume knob on the shaft (sunk into the side of the knob, so it can't be pulled off) |
+| 6 | M2 × 6 self-tapping screw | 4 × NFC carrier → front plate, 2 × switch board → standoffs |
 | n | NTAG215 stickers, 25 mm round | One per cartridge |
 | – | Silicone wire 26–28 AWG, foam tape, hot glue | |
 | – | **PETG** filament | Recommended for body, front plate and knob: tougher than PLA and doesn't soften in a warm car |
