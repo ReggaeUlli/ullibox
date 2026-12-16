@@ -42,7 +42,7 @@ USB-C ──► LOLIN S3 Pro ──┬── SPI ──┬── microSD (onboar
           (ESP32-S3,     │         └── RC522 NFC reader ◄── card (NTAG215)
            charger) ◄─── LiPo 2500 mAh
                          ├── I²S ───── MAX98357A amp ── 4 Ω speaker
-                         ├── GPIO ──── play/pause buttons, volume knob (EC11)
+                         ├── GPIO ──── play/pause buttons, volume pot (B10K)
                          └── GPIO ──── RGB status LED
 ```
 

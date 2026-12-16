@@ -11,7 +11,7 @@ everything still fits.
 |---|---|
 | ![X-ray](proto1_xray.png) | ![Exploded](proto1_exploded.png) |
 
-| Body: battery, board, amp | Back of the front plate: reader, speaker, buttons, encoder, LED |
+| Body: battery, board, amp | Back of the front plate: reader, speaker, buttons, volume pot, LED |
 |---|---|
 | ![Body inside](proto1_body_inside.png) | ![Front plate inside](proto1_front_plate_inside.png) |
 
@@ -36,9 +36,10 @@ everything still fits.
 * **Real buttons:** printed caps with a retaining flange press 12 × 12 mm
   tactile switches on a small perfboard (before, the caps were plugs without a
   switch and with zero clearance).
-* **Volume:** EC11 rotary encoder with push switch (software volume limit for
-  kids, push = play/pause). The 36 mm knob is larger than a small-parts test
-  cylinder and locked with an M3 × 12 screw from the side.
+* **Volume:** B10K potentiometer (or an EC11 rotary encoder, see the parts
+  list). The firmware caps the volume for kids: the pot's full turn goes up to
+  that cap. The 36 mm knob is larger than a small-parts test cylinder and
+  locked with an M3 × 12 screw from the side.
 * **Wi‑Fi antenna:** 10 mm free space between the ESP32 antenna and the
   battery, checked by the fit check.
 * **Cartridge slot:** the card slides in from the top as before, but the
@@ -70,8 +71,8 @@ slot and the RC522.
 | Amp shutdown | amp SD | 18 | low = off; high = left channel → send mono data |
 | Play button | switch → GND | 4 | internal pull-up, wake from deep sleep |
 | Pause button | switch → GND | 5 | internal pull-up, wake from deep sleep |
-| Encoder A / B | EC11 A, B → GND common | 6, 7 | internal pull-ups |
-| Encoder push | EC11 SW → GND | 8 | |
+| Volume pot | middle pin → GPIO 6; outer pins → GPIO 7 and GND | 6, 7 | GPIO 7 powers the pot only while awake. Turning right makes it quieter? Swap the outer wires or set `POT_REVERSE` |
+| *(encoder instead of pot)* | EC11 A, B → GND common; SW → GND | 6, 7, 8 | internal pull-ups |
 | Status LED red / green / blue | RGB LED via 3 × 68 Ω | 14, 21, 47 | common cathode → GND, PWM |
 | Battery voltage | 100 k / 100 k divider | 1 | ADC1, reads half of V_BAT |
 | USB power sense | divider from the board's **VIN** pin: 2 × 100 k in parallel (top) / 100 k (bottom) | 2 | ~3.2 V when USB is plugged in; wakes the box and shows the charge state |
@@ -136,9 +137,10 @@ The STL files in `output/stl/` are already rotated into print orientation.
    the peg tips with a soldering iron, like the RC522 (trim long tips first).
 4. **Buttons:** insert both caps from the inside, then screw the switch board
    onto the two standoffs (switch actuators centred under the caps).
-5. **Encoder:** through the hole, nut on the front, then push the knob on and
-   tighten an M3 × 12 countersunk screw (the same as for the case) through the
-   side hole onto the flat of the shaft.
+5. **Volume pot:** through the hole with the pins pointing to the right
+   side wall, nut on the front. Turn the shaft fully left, push the knob on
+   with its marker dot at about 7 o'clock and tighten an M3 × 12 countersunk
+   screw (the same as for the case) through the side hole onto the shaft.
 6. **LED:** press it into the holder tube from inside, a drop of hot glue.
 7. **Body:** press the LOLIN board into the cradle, USB‑C through the wall
    opening. Stick the amp into its frame with foam tape. Put the battery into
@@ -174,7 +176,7 @@ These values come from datasheets or typical parts. Check them with calipers on
   sticks out past the PCB edge (`USB_C`, `MCU_PCB_T`), tallest part on top/bottom.
 * Battery length × width × thickness (`BAT_L`, `BAT_W`, `BAT_T`).
 * Speaker frame size, depth, hole pitch (`SPK*`).
-* EC11 shaft length and flat length (`ENC_SHAFT_L`, `ENC_FLAT_L`), bushing length.
+* Pot (or EC11) shaft length (`ENC_SHAFT_L`), bushing length, pot can diameter and depth (`POT_BODY_D`, `POT_BODY_H`).
 * Tactile switch total height (`TACT_TOTAL_H`).
 
 Print the `front_plate` first: it carries most of the fits (card channel,

@@ -9,7 +9,7 @@ Build guide (wiring, printing, assembly): [prototype-1.md](prototype-1.md)
 | 1 | MAX98357A I²S amp breakout (Adafruit 3006 or clone) | 19.4 × 17.8 mm |
 | 1 | Speaker 4 Ω 3 W, 40 × 40 mm square frame, ≤ 20 mm deep | Hole pitch 32.5 mm (M2.5 holes); held by heat-staked pegs, no screws |
 | 1 | LiPo 3.7 V **PKCELL LP785060, 2500 mAh**, JST‑PH 2.0, with protection board (max. 63 × 51 × 8.1 mm) | Reference battery, e.g. Kiwi Electronics, BerryBase, TinyTronics. 755060 (3000 mAh) and 805060 packs fit the same pocket. **Check the plug polarity against the board before connecting!** |
-| 1 | EC11 rotary encoder with switch, 15 mm D‑shaft, M7 bushing | Snip off the small anti-rotation tab or drill a hole for it |
+| 1 | **B10K potentiometer**, 16 mm (WH148 type), 3 pins, M7 bushing, 6 mm knurled split shaft, 15 mm long | Volume knob. Snip off the small anti-rotation tab. *Alternative:* EC11 rotary encoder with push switch and 15 mm D‑shaft – then set `VOLUME_CONTROL = "encoder"` in `hardware-design.py` and `VOLUME_POT 0` in `firmware/include/config.h` |
 | 2 | Tactile switch 12 × 12 × 7.3 mm | |
 | 1 | Perfboard, cut to 41 × 28 mm | For the two switches |
 | 1 | 5 mm RGB LED, **common cathode**, diffused | Status LED. Not a PL9823/WS2812: those need 4.5–6 V, the battery only gives 3.0–4.2 V |

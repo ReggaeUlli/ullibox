@@ -153,7 +153,14 @@ BTN_PCB = (15.0, 10.0, 56.0, 38.0)  # perfboard x0, y0, x1, y1
 BTN_PCB_T = 1.6
 BTN_PCB_HOLES = [(35.5, 13.0), (35.5, 35.0)]  # M2 x 6 self-tapping
 
-# Volume: EC11 rotary encoder with push switch, 15 mm D-shaft ---------------
+# Volume: either a B10K potentiometer or an EC11 rotary encoder -------------
+# Both have an M7 bushing and a 6 mm shaft, 15 mm long from the mounting face.
+# "pot":     16 mm pot (WH148 type), 3 pins, knurled split shaft, no push button
+# "encoder": EC11 with push switch, D-shaft
+# Must match VOLUME_POT in firmware/include/config.h.
+VOLUME_CONTROL = "pot"
+POT_BODY_D, POT_BODY_H = 16.5, 7.5  # can incl. frame, behind the front plate
+POT_TAB = (17.5, 11.0, 4.0)  # terminal tab + pins + solder joints: reach from the axis (+x), width, depth
 ENC = (120.0, 24.0)
 ENC_BODY = (12.4, 13.2, 6.6)
 ENC_BUSHING_D, ENC_BUSHING_L = 7.0, 7.0
@@ -309,6 +316,18 @@ def button_switch_keepout() -> Part:
 	return union(parts)
 
 
+def pot_keepout() -> Part:
+	x, y = ENC
+	body = rod(x, y, Z_PANEL - POT_BODY_H, Z_PANEL, POT_BODY_D)
+	reach, width, depth = POT_TAB
+	tab = block(x, y - width / 2, Z_PANEL - depth, x + reach, y + width / 2, Z_PANEL)
+	bushing = rod(x, y, Z_PANEL, Z_PANEL + ENC_BUSHING_L, ENC_BUSHING_D)
+	nut = rod(x, y, D, D + 2.0, 11.0)
+	# knurled split shaft: the halves spring in, the knob is a deliberate press fit
+	shaft = rod(x, y, Z_PANEL + ENC_BUSHING_L, Z_PANEL + ENC_SHAFT_L, ENC_SHAFT_D - 0.2)
+	return body + tab + bushing + nut + shaft
+
+
 def encoder_keepout() -> Part:
 	x, y = ENC
 	bx, by, bh = ENC_BODY
@@ -339,7 +358,7 @@ def build_components(detail: bool) -> list[Component]:
 		Component("speaker_40mm", speaker_keepout()),
 		Component("rc522", rc522_keepout(), rc522_detail() if detail else None),
 		Component("buttons_switches", button_switch_keepout()),
-		Component("encoder_ec11", encoder_keepout()),
+		Component("volume_pot_b10k", pot_keepout()) if VOLUME_CONTROL == "pot" else Component("encoder_ec11", encoder_keepout()),
 		Component("status_led", led_keepout()),
 	]
 
@@ -526,12 +545,18 @@ def build_knob() -> Part:
 	knob = knob - rod(x, y, z0 - 1, Z_PANEL + ENC_BUSHING_L + 0.6, ENC_BUSHING_D + 0.8)  # bushing
 	shaft_top = Z_PANEL + ENC_SHAFT_L
 	bore = rod(x, y, z0 - 1, shaft_top + 0.5, ENC_SHAFT_D + 0.3)
-	flat = block(x - 5, y + 1.6, shaft_top - ENC_FLAT_L + 0.5, x + 5, y + 5, shaft_top + 1.0)  # D-flat (shaft: 4.5 mm)
-	knob = knob - (bore - flat)
+	if VOLUME_CONTROL == "pot":
+		# knurled split shaft: snug round bore, the screw bites into the knurls
+		bore = rod(x, y, z0 - 1, shaft_top + 0.5, ENC_SHAFT_D - 0.1)
+		knob = knob - bore
+	else:
+		flat = block(x - 5, y + 1.6, shaft_top - ENC_FLAT_L + 0.5, x + 5, y + 5, shaft_top + 1.0)  # D-flat (shaft: 4.5 mm)
+		knob = knob - (bore - flat)
 	# locking screw onto the D-flat: an M3 x 12 countersunk case screw,
 	# head sunk in a counterbore so nothing sticks out
 	z_screw = shaft_top - ENC_FLAT_L / 2
-	y_head = 1.6 + KNOB_SCREW_L  # head top, measured from the shaft axis
+	tip = 2.9 if VOLUME_CONTROL == "pot" else 1.6  # knurls / D-flat
+	y_head = tip + KNOB_SCREW_L  # head top, measured from the shaft axis
 	radial = Pos(x, y, z_screw) * Rot(-90, 0, 0)
 	knob = knob - radial * Cylinder(KNOB_SET_SCREW_D / 2, y_head, align=C_C_MIN)
 	knob = knob - radial * Pos(0, 0, y_head - 1.7) * Cone(SCREW_CLEAR_D / 2, SCREW_HEAD_D / 2, 1.7, align=C_C_MIN)

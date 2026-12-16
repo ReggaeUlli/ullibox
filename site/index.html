@@ -287,7 +287,7 @@ const ctls=[
 ['#f4d58d','▮','Kärtchen einstecken','spielt los und macht dort weiter, wo es aufgehört hat'],
 ['#f29a8c','▶','Play-Taste','abspielen · 1 s halten: nächster Titel'],
 ['#8fbfe6','❚❚','Pause-Taste','anhalten · 1 s halten: vorheriger Titel · 3 s halten: ausschalten'],
-['#9fd8b5','◐','Drehknopf','drehen: Lautstärke · drücken: Play/Pause']
+['#9fd8b5','◐','Drehknopf','drehen: Lautstärke, nach rechts lauter']
 ];
 document.getElementById('ctls').innerHTML=ctls.map(c=>`<div class="ctl"><i style="background:${c[0]};color:${'#2f2a3d'}">${c[1]}</i><div><b>${esc(c[2])}</b><span>${esc(c[3])}</span></div></div>`).join('');
 

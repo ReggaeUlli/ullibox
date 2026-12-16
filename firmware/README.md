@@ -53,7 +53,7 @@ Format the microSD card as **FAT32**.
 | ▶ (red) | play / resume · hold 1 s: next track |
 | ❚❚ (blue) | pause · hold 1 s: previous track · hold 3 s: switch off |
 | Knob turn | volume (capped, see below) |
-| Knob push | play / pause · hold 5 s: Wi‑Fi upload on/off |
+| Play hold 5 s | Wi‑Fi upload on/off (with an EC11 encoder: hold the knob instead; knob push = play / pause) |
 
 The box switches itself off after 5 minutes without playback and at low
 battery. Any button wakes it up; plugging in USB wakes it to show the charge
@@ -65,10 +65,10 @@ state.
 appears as a drive (LED blue) and playback stops. Eject the drive when done –
 the box goes back to normal and keeps charging.
 
-**Wi‑Fi:** hold the knob for 5 s (LED purple). Join the Wi‑Fi
+**Wi‑Fi:** hold Play for 5 s (LED purple; with an encoder: hold the knob). Join the Wi‑Fi
 `Ullibox-XXXX` (password in `include/config.h`, default `ullibox123`) and
 open <http://192.168.4.1>. Upload files per card, name cards, delete files.
-Hold the knob again for 5 s or wait 15 minutes to leave Wi‑Fi mode.
+Hold Play again for 5 s or wait 15 minutes to leave Wi‑Fi mode.
 
 ## LED
 

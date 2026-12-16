@@ -19,6 +19,15 @@ constexpr int PIN_AMP_SD = 18;  // LOW = amp off
 // Controls (switch to GND, internal pull-ups; all RTC pins for wake-up)
 constexpr int PIN_BTN_PLAY = 4;
 constexpr int PIN_BTN_PAUSE = 5;
+// Volume control: 1 = B10K potentiometer (3 pins), 0 = EC11 rotary encoder.
+// Must match VOLUME_CONTROL in hardware-design.py (knob bore).
+#define VOLUME_POT 1
+// Potentiometer: middle pin -> GPIO 6, outer pins -> GPIO 7 and GND.
+// GPIO 7 powers the pot only while the box is awake (no drain in sleep).
+constexpr int PIN_POT_WIPER = 6;
+constexpr int PIN_POT_POWER = 7;
+constexpr bool POT_REVERSE = false;  // true if turning right makes it quieter
+// Encoder: A / B / push switch -> GND
 constexpr int PIN_ENC_A = 6;
 constexpr int PIN_ENC_B = 7;
 constexpr int PIN_ENC_SW = 8;

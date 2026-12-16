@@ -287,7 +287,7 @@ const ctls=[
 ['#f4d58d','▮','Insert a card','starts playing and resumes where it left off'],
 ['#f29a8c','▶','Play button','play · hold 1 s: next track'],
 ['#8fbfe6','❚❚','Pause button','pause · hold 1 s: previous track · hold 3 s: switch off'],
-['#9fd8b5','◐','Knob','turn: volume · press: play/pause']
+['#9fd8b5','◐','Knob','turn: volume, right is louder']
 ];
 document.getElementById('ctls').innerHTML=ctls.map(c=>`<div class="ctl"><i style="background:${c[0]};color:${'#2f2a3d'}">${c[1]}</i><div><b>${esc(c[2])}</b><span>${esc(c[3])}</span></div></div>`).join('');
 

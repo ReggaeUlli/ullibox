@@ -3,7 +3,8 @@
 // Cards:   every NFC tag plays the audio files in /cards/<UID>/ on the SD card
 //          (or a folder named in /cards.txt). Unknown tags get a new folder.
 // Buttons: play (long: next track), pause (long: previous, hold 3 s: off),
-//          knob = volume (capped), knob push = play/pause, hold 5 s = Wi-Fi.
+//          knob = volume (capped); encoder: push = play/pause, hold 5 s = Wi-Fi;
+//          potentiometer: hold play 5 s = Wi-Fi.
 // USB:     connected to a computer or phone the box becomes a USB drive.
 // Wi-Fi:   access point "Ullibox-XXXX" with an upload page at 192.168.4.1.
 // Power:   deep sleep after 5 idle minutes or at low battery; wake with a button.
@@ -127,6 +128,9 @@ void IRAM_ATTR encoderIsr() {
 }
 
 int takeEncoderSteps() {
+#if VOLUME_POT
+	return 0;
+#else
 	static int32_t consumed = 0;
 	noInterrupts();
 	int32_t t = encTicks;
@@ -134,6 +138,34 @@ int takeEncoderSteps() {
 	int steps = (t - consumed) / ENC_STEPS_PER_DETENT;
 	consumed += steps * ENC_STEPS_PER_DETENT;
 	return steps;
+#endif
+}
+
+// ---------------------------------------------------------------------------
+// Potentiometer (ADC, smoothed, with hysteresis so the volume doesn't flicker)
+// ---------------------------------------------------------------------------
+
+float potFiltered = -1;
+
+float readPotPosition() {  // 0 .. VOLUME_MAX
+	int r = analogRead(PIN_POT_WIPER);
+	if (POT_REVERSE) r = 4095 - r;
+	potFiltered = potFiltered < 0 ? r : potFiltered * 0.85f + r * 0.15f;
+	return potFiltered * VOLUME_MAX / 4095.0f;
+}
+
+// steps needed to follow the knob, 0 while it stays within the dead band
+int takePotSteps(uint8_t current) {
+#if VOLUME_POT
+	static uint32_t last = 0;
+	if (millis() - last < 20) return 0;
+	last = millis();
+	float pos = readPotPosition();
+	if (fabsf(pos - current) < 0.7f) return 0;
+	return constrain((int)lroundf(pos), 0, (int)VOLUME_MAX) - current;
+#else
+	return 0;
+#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -659,7 +691,11 @@ void leaveWifiMode() {
 // ---------------------------------------------------------------------------
 
 const gpio_num_t WAKE_PINS[] = {(gpio_num_t)PIN_BTN_PLAY, (gpio_num_t)PIN_BTN_PAUSE, (gpio_num_t)PIN_ENC_SW};
-const gpio_num_t HOLD_LOW_PINS[] = {(gpio_num_t)PIN_AMP_SD, (gpio_num_t)PIN_RC522_RST, (gpio_num_t)PIN_LED_R, (gpio_num_t)PIN_LED_G, (gpio_num_t)PIN_LED_B};
+const gpio_num_t HOLD_LOW_PINS[] = {(gpio_num_t)PIN_AMP_SD, (gpio_num_t)PIN_RC522_RST, (gpio_num_t)PIN_LED_R, (gpio_num_t)PIN_LED_G, (gpio_num_t)PIN_LED_B,
+#if VOLUME_POT
+                                     (gpio_num_t)PIN_POT_POWER,  // pot off: no current through it in sleep
+#endif
+};
 
 void goToSleep() {
 	LOG("going to sleep\n");
@@ -741,18 +777,30 @@ void setup() {
 	digitalWrite(PIN_RC522_CS, HIGH);
 	pinMode(PIN_SD_CS, OUTPUT);
 	digitalWrite(PIN_SD_CS, HIGH);
+#if VOLUME_POT
+	for (int p : {PIN_BTN_PLAY, PIN_BTN_PAUSE, PIN_ENC_SW}) pinMode(p, INPUT_PULLUP);  // ENC_SW: unused, kept high
+	pinMode(PIN_POT_POWER, OUTPUT);
+	digitalWrite(PIN_POT_POWER, HIGH);
+#else
 	for (int p : {PIN_BTN_PLAY, PIN_BTN_PAUSE, PIN_ENC_SW, PIN_ENC_A, PIN_ENC_B}) pinMode(p, INPUT_PULLUP);
+#endif
 	for (int p : {PIN_LED_R, PIN_LED_G, PIN_LED_B}) ledcAttach(p, 5000, 8);
 	ledSet(0, LED_MAX / 2, 0);
 	analogSetAttenuation(ADC_11db);
 	batteryMv = readBatteryMv();
 
+#if VOLUME_POT
+	delay(2);
+	for (int i = 0; i < 30; i++) readPotPosition();  // settle the filter
+	volume = constrain((int)lroundf(readPotPosition()), 0, (int)VOLUME_MAX);  // the knob position is the volume
+#else
 	attachInterrupt(PIN_ENC_A, encoderIsr, CHANGE);
 	attachInterrupt(PIN_ENC_B, encoderIsr, CHANGE);
 
 	prefs.begin("ullibox", true);
 	volume = min(prefs.getUChar("vol", VOLUME_START), VOLUME_MAX);
 	prefs.end();
+#endif
 
 	SPI.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI);
 	mountSd();  // SD first, then the reader (shared bus)
@@ -802,8 +850,9 @@ void loop() {
 				onTrackEnd();
 			}
 
-			Press p = btnPlay.poll(0, 0);
-			if (p == Press::Short) {
+			Press p = btnPlay.poll(0, VOLUME_POT ? BTN_WIFI_MS : 0);
+			if (VOLUME_POT && p == Press::VeryLong) enterWifiMode();
+			else if (p == Press::Short) {
 				if (paused) togglePause();
 				else if (!playing) togglePause();
 			} else if (p == Press::Long && playing) {
@@ -823,7 +872,7 @@ void loop() {
 			if (p == Press::Short) togglePause();
 			else if (p == Press::VeryLong) enterWifiMode();
 
-			int steps = takeEncoderSteps();
+			int steps = takeEncoderSteps() + takePotSteps(volume);
 			if (steps) changeVolume(steps);
 
 			if (playing && !paused && millis() - lastResumeSave > 60000) saveResume();
@@ -831,8 +880,9 @@ void loop() {
 		}
 		case Mode::Wifi: {
 			server.handleClient();
-			if (btnKnob.poll(0, BTN_WIFI_MS) == Press::VeryLong || millis() - wifiLastRequest > WIFI_TIMEOUT_MS) leaveWifiMode();
-			btnPlay.poll(0, 0);
+			bool exitWifi = btnKnob.poll(0, BTN_WIFI_MS) == Press::VeryLong;
+			if (btnPlay.poll(0, VOLUME_POT ? BTN_WIFI_MS : 0) == Press::VeryLong && VOLUME_POT) exitWifi = true;
+			if (exitWifi || millis() - wifiLastRequest > WIFI_TIMEOUT_MS) leaveWifiMode();
 			btnPause.poll(0, 0);
 			takeEncoderSteps();
 			break;
