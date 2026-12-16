@@ -38,7 +38,7 @@ everything still fits.
   switch and with zero clearance).
 * **Volume:** EC11 rotary encoder with push switch (software volume limit for
   kids, push = play/pause). The 36 mm knob is larger than a small-parts test
-  cylinder and locked with a set screw.
+  cylinder and locked with an M3 × 12 screw from the side.
 * **Wi‑Fi antenna:** 10 mm free space between the ESP32 antenna and the
   battery, checked by the fit check.
 * **Cartridge slot:** the card slides in from the top as before, but the
@@ -121,7 +121,7 @@ The STL files in `output/stl/` are already rotated into print orientation.
 | `front_plate` | face down | none | the screw bosses are 25 mm tall columns – use 3 perimeters |
 | `nfc_carrier` | card side down | none | 100 % infill (it's thin) |
 | `button_play`, `button_pause` | top down | none | the 2 mm flange overhang prints fine |
-| `volume_knob` | as is | none | the set-screw hole is horizontal; M3 set screws cut their own thread in PETG |
+| `volume_knob` | as is | none | the locking-screw hole is horizontal; the M3 screw cuts its own thread in PETG |
 | `cartridge` | back down | none | print one per story, add a label in the front recess |
 
 ## Assembly
@@ -132,17 +132,22 @@ The STL files in `output/stl/` are already rotated into print orientation.
    tips with a soldering iron.
 2. Screw the carrier onto the guide rails of the front plate (4 × M2). Slide a
    cartridge in to check it moves freely.
-3. **Speaker:** place it into the square fence, screw it on with 4 × M2.5 × 4.
+3. **Speaker:** place it into the square fence over the four pegs and melt
+   the peg tips with a soldering iron, like the RC522 (trim long tips first).
 4. **Buttons:** insert both caps from the inside, then screw the switch board
    onto the two standoffs (switch actuators centred under the caps).
 5. **Encoder:** through the hole, nut on the front, then push the knob on and
-   tighten the M3 set screw onto the flat of the shaft.
+   tighten an M3 × 12 countersunk screw (the same as for the case) through the
+   side hole onto the flat of the shaft.
 6. **LED:** press it into the holder tube from inside, a drop of hot glue.
 7. **Body:** press the LOLIN board into the cradle, USB‑C through the wall
    opening. Stick the amp into its frame with foam tape. Put the battery into
    its pocket (foam tape, never squeeze or pierce a LiPo).
 8. Wire everything (table above), flash a test firmware, test.
 9. Close with 4 × M3 × 12 from the back.
+
+Only two screw types in total: 5 × M3 × 12 countersunk and 6 × M2 × 6
+self-tapping.
 
 ## Child safety
 

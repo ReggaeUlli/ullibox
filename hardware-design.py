@@ -104,6 +104,8 @@ RC522_DY = (CARD_STOP + Y_IN1 - CLR) / 2
 SPK = 40.0
 SPK_DEPTH = 20.0
 SPK_HOLE_PITCH = 32.5  # M2.5 holes, square pattern
+SPK_FRAME_T = 3.0  # max. frame thickness at the mounting holes
+SPK_PEG_D = 2.3  # heat-stake pegs through the frame holes (no screws)
 SPK_GASKET = 1.5  # spacer / seal between front plate and speaker
 SPK_X0, SPK_Y0 = 98.0, 54.0
 SPK_C = (SPK_X0 + SPK / 2, SPK_Y0 + SPK / 2)
@@ -159,9 +161,11 @@ ENC_SHAFT_D, ENC_SHAFT_L = 6.0, 15.0  # L measured from the mounting face
 ENC_FLAT_L = 7.0  # length of the D-flat at the shaft tip
 ENC_HOLE_D = 7.4
 # Child safety: the knob is larger than the 31.7 mm small-parts cylinder and
-# locked on the D-flat with an M3 set screw, so it cannot be pulled off.
+# locked on the D-flat with one of the M3 x 12 case screws (sunk in from the
+# side), so it cannot be pulled off and no extra set screw is needed.
 KNOB_D, KNOB_H, KNOB_GAP = 36.0, 14.0, 0.6
-KNOB_SET_SCREW_D = 2.5  # pilot for an M3 set screw (self-threading)
+KNOB_SET_SCREW_D = 2.5  # pilot for the M3 x 12 locking screw (self-threading)
+KNOB_SCREW_L = 12.0
 
 # Status LED: 5 mm RGB LED, common cathode, driven from 3.3 V GPIOs ---------
 LED = (80.0, 24.0)
@@ -256,9 +260,15 @@ def rc522_detail() -> Part | None:
 
 def speaker_keepout() -> Part:
 	z1 = Z_PANEL - SPK_GASKET
-	frame = block(SPK_X0, SPK_Y0, z1 - 3, SPK_X0 + SPK, SPK_Y0 + SPK, z1)
-	magnet = rod(*SPK_C, z1 - SPK_DEPTH, z1 - 3, 34)
+	frame = block(SPK_X0, SPK_Y0, z1 - SPK_FRAME_T, SPK_X0 + SPK, SPK_Y0 + SPK, z1)
+	for x, y in speaker_holes():
+		frame = frame - rod(x, y, z1 - SPK_FRAME_T - 1, z1 + 1, 2.7)
+	magnet = rod(*SPK_C, z1 - SPK_DEPTH, z1 - SPK_FRAME_T, 34)
 	return frame + magnet
+
+
+def speaker_holes():
+	return [(SPK_C[0] + dx * SPK_HOLE_PITCH / 2, SPK_C[1] + dy * SPK_HOLE_PITCH / 2) for dx, dy in itertools.product((-1, 1), repeat=2)]
 
 
 def mcu_keepout() -> Part:
@@ -425,7 +435,7 @@ def build_front_plate() -> Part:
 	# window to see and grab the card, open to the top edge
 	plate = plate - block(CH_X0 + WINDOW_LIP, CARD_STOP + WINDOW_LIP, Z_PANEL - 1, CH_X1 - WINDOW_LIP, H + 1, D + 1)
 
-	# speaker: gasket ring with screw pilots, locating fence, grille
+	# speaker: gasket ring with heat-stake pegs, locating fence, grille
 	sx0, sy0 = SPK_X0, SPK_Y0
 	gasket = block(sx0, sy0, Z_PANEL - SPK_GASKET, sx0 + SPK, sy0 + SPK, Z_PANEL + 0.1)
 	gasket = gasket - rod(*SPK_C, Z_PANEL - 5, Z_PANEL + 1, GRILLE_D + 2)
@@ -433,10 +443,9 @@ def build_front_plate() -> Part:
 	fence = fence - block(sx0 - 0.3, sy0 - 0.3, Z_PANEL - 9, sx0 + SPK + 0.3, sy0 + SPK + 0.3, Z_PANEL + 1)
 	fence = fence - block(sx0 + 12, sy0 - 3, Z_PANEL - 9, sx0 + 28, sy0 + 1, Z_PANEL - 3)  # cable exit
 	plate = plate + gasket + fence
-	for dx, dy in itertools.product((-1, 1), repeat=2):
-		x = SPK_C[0] + dx * SPK_HOLE_PITCH / 2
-		y = SPK_C[1] + dy * SPK_HOLE_PITCH / 2
-		plate = plate - rod(x, y, Z_PANEL - SPK_GASKET - 1, Z_PANEL + 1.8, 2.0)
+	z_gasket = Z_PANEL - SPK_GASKET
+	for x, y in speaker_holes():  # melt the tips with a soldering iron, like the RC522
+		plate = plate + rod(x, y, z_gasket - SPK_FRAME_T - 1.5, z_gasket + 0.1, SPK_PEG_D)
 	for hole in speaker_grille():
 		plate = plate - hole
 
@@ -519,10 +528,14 @@ def build_knob() -> Part:
 	bore = rod(x, y, z0 - 1, shaft_top + 0.5, ENC_SHAFT_D + 0.3)
 	flat = block(x - 5, y + 1.6, shaft_top - ENC_FLAT_L + 0.5, x + 5, y + 5, shaft_top + 1.0)  # D-flat (shaft: 4.5 mm)
 	knob = knob - (bore - flat)
-	# set screw onto the D-flat
+	# locking screw onto the D-flat: an M3 x 12 countersunk case screw,
+	# head sunk in a counterbore so nothing sticks out
 	z_screw = shaft_top - ENC_FLAT_L / 2
-	screw = Pos(x, y, z_screw) * Rot(-90, 0, 0) * Cylinder(KNOB_SET_SCREW_D / 2, KNOB_D, align=C_C_MIN)
-	knob = knob - screw
+	y_head = 1.6 + KNOB_SCREW_L  # head top, measured from the shaft axis
+	radial = Pos(x, y, z_screw) * Rot(-90, 0, 0)
+	knob = knob - radial * Cylinder(KNOB_SET_SCREW_D / 2, y_head, align=C_C_MIN)
+	knob = knob - radial * Pos(0, 0, y_head - 1.7) * Cone(SCREW_CLEAR_D / 2, SCREW_HEAD_D / 2, 1.7, align=C_C_MIN)
+	knob = knob - radial * Pos(0, 0, y_head - 0.01) * Cylinder(SCREW_HEAD_D / 2 + 0.3, KNOB_D, align=C_C_MIN)
 	knob = knob - rod(x, y - KNOB_D / 2 + 5, z0 + KNOB_H - 0.8, z0 + KNOB_H + 1, 3.0)  # marker dot
 	return knob
 
