@@ -1,5 +1,6 @@
 [project]
 name = "ullibox"
+license = "GPL-3.0-or-later"
 version = "0.1.0"
 description = "Bring-your-own-media NFC music player for kids"
 readme = "README.md"

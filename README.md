@@ -114,3 +114,12 @@ To regenerate the images in `doc/` (needs the `render` extra, i.e. pyvista):
 uv sync --extra render
 python tools/render.py        # on a headless Linux box: xvfb-run python tools/render.py
 ```
+
+## License
+
+Copyleft: the Ullibox – CAD model, firmware, documentation and website – is
+licensed under the [GNU General Public License v3.0 or later](LICENSE).
+You may build, modify, share and sell it, as long as everything you pass on
+stays under the same license and comes with its source (CAD script, firmware
+source). The firmware already has to be GPL anyway, because the audio library
+it uses (ESP32-audioI2S) is GPL-3.0.
