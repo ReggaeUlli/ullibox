@@ -62,7 +62,7 @@ slot and the RC522.
 | SPI MOSI | RC522 MOSI | 11 | shared |
 | SPI MISO | RC522 MISO | 13 | shared |
 | SD card CS | (onboard) | 46 | fixed by the board |
-| RC522 chip select | RC522 SDA | 10 | 10 kΩ pull-up to 3V3 |
+| RC522 chip select | RC522 SDA | 10 | 100 kΩ pull-up to 3V3 |
 | RC522 reset / power-down | RC522 RST | 9 | pull low in sleep (≈ µA) |
 | I²S bit clock | amp BCLK | 15 | |
 | I²S word select | amp LRC | 16 | |
@@ -72,9 +72,9 @@ slot and the RC522.
 | Pause button | switch → GND | 5 | internal pull-up, wake from deep sleep |
 | Encoder A / B | EC11 A, B → GND common | 6, 7 | internal pull-ups |
 | Encoder push | EC11 SW → GND | 8 | |
-| Status LED red / green / blue | RGB LED via 150 / 33 / 33 Ω | 14, 21, 47 | common cathode → GND, PWM |
+| Status LED red / green / blue | RGB LED via 3 × 68 Ω | 14, 21, 47 | common cathode → GND, PWM |
 | Battery voltage | 100 k / 100 k divider | 1 | ADC1, reads half of V_BAT |
-| USB power sense | 56 k (top) / 100 k (bottom) divider from the board's **VIN** pin | 2 | ~3.2 V when USB is plugged in; wakes the box and shows the charge state |
+| USB power sense | divider from the board's **VIN** pin: 2 × 100 k in parallel (top) / 100 k (bottom) | 2 | ~3.2 V when USB is plugged in; wakes the box and shows the charge state |
 
 Power:
 

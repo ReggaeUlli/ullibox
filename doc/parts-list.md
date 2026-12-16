@@ -13,12 +13,10 @@ Build guide (wiring, printing, assembly): [prototype-1.md](prototype-1.md)
 | 2 | Tactile switch 12 × 12 × 7.3 mm | |
 | 1 | Perfboard, cut to 41 × 28 mm | For the two switches |
 | 1 | 5 mm RGB LED, **common cathode**, diffused | Status LED. Not a PL9823/WS2812: those need 4.5–6 V, the battery only gives 3.0–4.2 V |
-| 1 | Resistor 150 Ω, 2 × resistor 33 Ω | LED: red / green + blue |
+| 3 | Resistor 68 Ω | LED: one per colour (the firmware balances the brightness) |
 | 1 | microSD card 32–64 GB | FAT32 |
-| 2 | Resistor 100 kΩ | Battery voltage divider |
-| 1 | Resistor 56 kΩ + 1 × 100 kΩ | USB‑power sense divider from the board's VIN pin (charge LED, wake on plug-in) |
-| 1 | Capacitor 100 nF ceramic | Across the lower divider resistor (stable ADC reading) |
-| 1 | Resistor 10 kΩ | Pull-up on RC522 SDA/CS → 3V3, keeps the reader off the SPI bus during boot |
+| 6 | Resistor 100 kΩ | 2 × battery voltage divider, 3 × USB‑power sense divider from the board's VIN pin (2 in parallel on top, 1 at the bottom; charge LED, wake on plug-in), 1 × pull-up on RC522 SDA/CS → 3V3 (keeps the reader off the SPI bus during boot) |
+| 1 | Capacitor 100 nF ceramic | Across the lower battery-divider resistor (stable ADC reading) |
 | 1 | Electrolytic capacitor 470 µF, ≥ 6.3 V | On the amp VIN/GND pins, buffers bass peaks |
 | 1 | JST‑PH 2.0 2‑pin pigtails, 1 male + 1 female | Splice the battery lead for the amp and divider without cutting the battery cable |
 | 1 | USB‑C to USB‑C cable + USB‑A to USB‑C cable | For phone, PC and charger |
