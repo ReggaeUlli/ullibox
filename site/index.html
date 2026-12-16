@@ -196,7 +196,7 @@ nav .scroll a:hover{background:#2f2a3d12}
 
 <style>
 .packs{background:var(--sky)}
-.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px;max-width:860px}
 .pk .card{position:relative}
 .pk .card.top{border:3px solid var(--onsun)}
 .pk ul{margin:4px 0 0;padding-left:20px;color:var(--soft)}
@@ -205,18 +205,19 @@ nav .scroll a:hover{background:#2f2a3d12}
 .pk .card .price{align-self:end;font:700 22px Fredoka,sans-serif;color:var(--ink)}
 .price small{display:block;font:600 14px Nunito,sans-serif;color:var(--soft)}
 .ribbon{position:absolute;top:-13px;right:18px;background:var(--onsun);color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:3px 12px}
+.legal{margin-top:22px;max-width:860px;color:var(--soft);font-size:15px;background:#ffffffb3;border-radius:18px;padding:14px 18px}
 .free{display:inline-block;background:#fff;border-radius:999px;padding:6px 16px;font-weight:800;margin-top:6px}
 @media(max-width:860px){.pk{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band packs" id="pakete"><div class="wrap">
 <h2>Keine Lust auf Löten?</h2>
-<p class="lead">Die Ullibox ist und bleibt kostenlos: Druckdateien, Teileliste und Software liegen frei auf GitHub. Wer nicht alles selbst machen möchte, kann sich bald eines von drei Paketen holen.</p>
+<p class="lead">Die Ullibox ist und bleibt kostenlos: Druckdateien, Teileliste und Software liegen frei auf GitHub. Wer nicht alles selbst machen möchte, kann sich bald eins von zwei Paketen holen. Und wer einen 3D-Drucker hat, bestellt einfach die Teile nach der Liste auf GitHub.</p>
 <span class="free">Vorschau · Preise folgen</span>
 <div class="pk">
-<div class="card top"><span class="ribbon">Sorglos</span><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="5" y="14" width="46" height="32" rx="9" fill="#f4d58d" stroke="#2f2a3d" stroke-width="2.5"/><rect x="13" y="7" width="16" height="12" rx="2" fill="#c3b2ea"/><circle cx="39" cy="31" r="7" fill="#9fd8b5"/><circle cx="14" cy="35" r="3.5" fill="#f29a8c"/><circle cx="23" cy="35" r="3.5" fill="#8fbfe6"/></svg><h3>Fertig gebaut</h3><p>Auspacken, Geschichten draufkopieren, losspielen.</p><ul><li>komplett montiert und getestet</li><li>Akku, Lautsprecher, Software drauf</li><li>ein paar Kärtchen zum Start</li></ul><p class="price">Preis folgt<small>wird bald bekanntgegeben</small></p></div>
-<div class="card"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 20l20-10 20 10v24L28 54 8 44z" fill="#f8e2a6" stroke="#2f2a3d" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 20l20 10 20-10M28 30v24" fill="none" stroke="#2f2a3d" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 6l8 8-4 4-8-8z" fill="#f29a8c"/></svg><h3>Bausatz</h3><p>Alle Teile und das fertig gedruckte Gehäuse. Löten und Schrauben macht ihr selbst.</p><ul><li>gedrucktes Gehäuse in Pastell</li><li>alle Elektronik-Teile und Kabel</li><li>Schrauben und Kärtchen</li></ul><p class="price">Preis folgt<small>wird bald bekanntgegeben</small></p></div>
-<div class="card"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="10" width="36" height="36" rx="5" fill="#9fd8b5" stroke="#2f2a3d" stroke-width="2.5"/><rect x="20" y="20" width="16" height="16" rx="2" fill="#2f2a3d"/><path d="M4 20h6M4 28h6M4 36h6M46 20h6M46 28h6M46 36h6M20 4v6M28 4v6M36 4v6M20 46v6M28 46v6M36 46v6" stroke="#2f2a3d" stroke-width="2.5" stroke-linecap="round"/></svg><h3>Nur Elektronik</h3><p>Für alle mit eigenem 3D-Drucker: das Gehäuse druckt ihr selbst.</p><ul><li>Board, Leser, Verstärker, Lautsprecher</li><li>Akku, Tasten, Drehknopf</li><li>passend zur Teileliste</li></ul><p class="price">Preis folgt<small>wird bald bekanntgegeben</small></p></div>
+<div class="card top"><span class="ribbon">Startet zuerst</span><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 20l20-10 20 10v24L28 54 8 44z" fill="#f8e2a6" stroke="#2f2a3d" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 20l20 10 20-10M28 30v24" fill="none" stroke="#2f2a3d" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 6l8 8-4 4-8-8z" fill="#f29a8c"/></svg><h3>Bausatz</h3><p>Alle Teile und das fertig gedruckte Gehäuse. Löten und Schrauben macht ihr selbst.</p><ul><li>gedrucktes Gehäuse in Pastell</li><li>alle Elektronik-Teile und Kabel</li><li>Schrauben und Kärtchen</li></ul><p class="price">Preis folgt<small>wird bald bekanntgegeben</small></p></div>
+<div class="card soon"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="5" y="14" width="46" height="32" rx="9" fill="#f4d58d" stroke="#2f2a3d" stroke-width="2.5"/><rect x="13" y="7" width="16" height="12" rx="2" fill="#c3b2ea"/><circle cx="39" cy="31" r="7" fill="#9fd8b5"/><circle cx="14" cy="35" r="3.5" fill="#f29a8c"/><circle cx="23" cy="35" r="3.5" fill="#8fbfe6"/></svg><span class="tagsoon">kommt später</span><h3>Fertig gebaut</h3><p>Auspacken, Geschichten draufkopieren, losspielen.</p><ul><li>komplett montiert und getestet</li><li>Akku, Lautsprecher, Software drauf</li><li>ein paar Kärtchen zum Start</li></ul><p class="price">Kommt später<small>erst nach Prüfung und CE-Kennzeichnung</small></p></div>
 </div>
+<p class="legal">Warum die fertige Box später kommt: Eine fertig gebaute Musikbox für Kinder gilt in der EU als Spielzeug. Bevor sie verkauft werden darf, muss sie geprüft und CE-gekennzeichnet werden, und Akku und Elektronik müssen bei den zuständigen Stellen registriert sein. Das braucht etwas Zeit, deshalb startet zuerst der Bausatz.</p>
 </div></section>
 
 <style>

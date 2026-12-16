@@ -9,12 +9,16 @@ printed cartridge with an NTAG215 sticker – and the box plays the matching
 audio files from its microSD card.
 
 Everything – print files, parts list, firmware – is free and open. If you'd
-rather not build it all yourself, three packs are planned (prices to be
+rather not build it all yourself, two packs are planned (prices to be
 announced):
 
-- **Prebuilt** – fully assembled and tested, ready to play
 - **Kit** – all parts plus the printed case; soldering and screwing is up to you
-- **Electronics only** – for everyone who prints the case themselves
+- **Prebuilt** – fully assembled and tested, ready to play. This one comes
+  later: a finished music box for children counts as a toy in the EU and needs
+  testing, CE marking and battery/WEEE registration before it can be sold.
+
+If you have a 3D printer, just order the parts from the
+[parts list](doc/parts-list.md).
 
 Please only put recordings on the box that you own or that are freely
 available (your own CDs and cassettes, purchased downloads, self-recorded
