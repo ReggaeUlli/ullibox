@@ -1,3 +1,2 @@
-# Shows the "Sponsor" button on the repository page (once merged into main).
-# Replace the placeholder with your PayPal donate link or https://paypal.me/<name>
-custom: ["https://www.paypal.com/donate/?hosted_button_id=https://www.paypal.me/ullinator"]
+# Shows the "Sponsor" button on the repository page.
+buy_me_a_coffee: kontakt0r
