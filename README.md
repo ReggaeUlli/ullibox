@@ -6,7 +6,7 @@ and CDs you digitized, audio books you bought as downloads, or stories grandpa
 recorded himself. No subscription, no account, no cloud – and no paying again
 for a story that is already sitting in grandma's basement.
 
-**Website:** <https://reggaeulli.github.io/ullibox/> (German)
+**Website:** [English](https://reggaeulli.github.io/ullibox/en/) · [Deutsch](https://reggaeulli.github.io/ullibox/)
 
 ![Ullibox prototype 1](doc/proto1_front.png)
 
