@@ -74,8 +74,8 @@ is public.
 
 ## Support
 
-If you like the Ullibox, you can buy me a coffee via PayPal – every euro goes
-into filament and the next prototype. (Link follows.)
+If you like the Ullibox, you can [buy me a coffee](https://buymeacoffee.com/kontakt0r) –
+every euro goes into filament and the next prototype.
 
 ## Development
 
