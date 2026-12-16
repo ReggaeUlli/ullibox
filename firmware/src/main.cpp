@@ -190,10 +190,12 @@ Button btnKnob(PIN_ENC_SW);
 // Status LED
 // ---------------------------------------------------------------------------
 
+uint8_t ledGain(uint8_t v, uint8_t gainPct) { return (uint8_t)min(255, v * gainPct / 100); }
+
 void ledSet(uint8_t r, uint8_t g, uint8_t b) {
-	ledcWrite(PIN_LED_R, r);
-	ledcWrite(PIN_LED_G, g);
-	ledcWrite(PIN_LED_B, b);
+	ledcWrite(PIN_LED_R, ledGain(r, LED_GAIN_R));
+	ledcWrite(PIN_LED_G, ledGain(g, LED_GAIN_G));
+	ledcWrite(PIN_LED_B, ledGain(b, LED_GAIN_B));
 }
 
 uint8_t breathe(uint32_t periodMs, uint8_t maxV) {

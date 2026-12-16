@@ -31,7 +31,7 @@ constexpr int PIN_LED_B = 47;
 // Analog inputs
 constexpr int PIN_VBAT_SENSE = 1;  // 100k / 100k divider from the battery
 constexpr float VBAT_DIVIDER = 2.0f;
-constexpr int PIN_VBUS_SENSE = 2;  // 56k / 100k divider from the board's VIN (USB 5 V)
+constexpr int PIN_VBUS_SENSE = 2;  // divider from the board's VIN (USB 5 V): top 2 x 100k in parallel, bottom 100k
 constexpr int VBUS_PRESENT_MV = 2200;
 
 // ---- Volume (hearing protection) -------------------------------------------
@@ -57,3 +57,6 @@ constexpr uint32_t BTN_WIFI_MS = 5000;   // encoder push: Wi-Fi mode
 
 // ---- LED --------------------------------------------------------------------
 constexpr uint8_t LED_MAX = 60;  // of 255 – bright enough, saves battery
+// All three LED resistors are 68 ohm: red gets more current than green/blue,
+// so the channels are balanced in software (percent of the requested value).
+constexpr uint8_t LED_GAIN_R = 50, LED_GAIN_G = 200, LED_GAIN_B = 200;
