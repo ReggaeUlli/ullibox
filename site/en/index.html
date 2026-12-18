@@ -159,7 +159,7 @@ nav .scroll a:hover{background:#2f2a3d12}
 <h2>How it works</h2>
 <p class="lead">Every card is a story. A tiny NFC sticker on the back tells the box what to play.</p>
 <div class="steps">
-<div class="step"><div class="n"></div><h3>Insert a card</h3><p>Slide it into the slot on top and the story starts. Pull it out to pause, and next time it picks up right where it left off.</p></div>
+<div class="step"><div class="n"></div><h3>Insert a card</h3><p>Slide it into the slot on top until it clicks and the story starts. Pull it out to pause, and next time it picks up right where it left off.</p></div>
 <div class="step"><div class="n"></div><h3>Teach it a new story</h3><p>Insert a new card once: the box flashes white and creates a folder just for that story.</p></div>
 <div class="step"><div class="n"></div><h3>Copy the files</h3><p>Plug the box into a computer or phone and it shows up like a USB stick. Drag the files into the folder, done.</p></div>
 </div>
@@ -306,7 +306,7 @@ const safety=[
 ['No small parts to swallow','Buttons are held from the inside, the big knob is screwed on.'],
 ['Easy on the ears','The volume has a hard upper limit, even when little fingers turn it all the way up.'],
 ['Safe battery','Protected battery in its own pocket. Charge it on a shelf, not in bed.'],
-['Sturdy','Tough material, thick walls, rounded edges. Only opens with a screwdriver.'],
+['Drop-proof','Soft TPU bumper all around, a sunken volume knob, and the card disappears completely in the slot like a Game Boy cartridge. Only opens with a screwdriver.'],
 ['No data leaving the house','No cloud, no account. Wi-Fi is only on when you switch on upload mode yourself.']
 ];
 document.getElementById('safety').innerHTML=safety.map(s=>`<div><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join('');

@@ -20,6 +20,7 @@ COLORS = {
 	"part_button_pause": "#8fbfe6",
 	"part_volume_knob": "#9fd8b5",
 	"part_cartridge": "#c3b2ea",
+	"part_bumper_tpu": "#f6b8c8",
 	"elec_battery_3000mAh": "#555555",
 	"elec_lolin_s3_pro": "#7a3fa0",
 	"elec_usb_c_plug": "#222222",
@@ -47,6 +48,7 @@ EXPLODE = {  # z offsets for the exploded view
 	"part_button_pause": 40,
 	"elec_encoder_ec11": 10,
 	"part_volume_knob": 50,
+	"part_bumper_tpu": -10,
 	"elec_status_led": 10,
 }
 
@@ -85,8 +87,11 @@ def main():
 	centre = (73, 50, 15)
 	# front view, standing upright (y is up)
 	shot(everything, "proto1_front.png", [(170, -120, 230), centre, (0, 1, 0)])
+	# without the TPU bumper
+	bare = {k: v for k, v in everything.items() if k != "part_bumper_tpu"}
+	shot(bare, "proto1_front_no_bumper.png", [(170, -120, 230), centre, (0, 1, 0)])
 	# x-ray: transparent shell
-	xray = {k: v for k, v in everything.items() if k != "usb_c_plug"}
+	xray = {k: v for k, v in everything.items() if k not in ("usb_c_plug", "part_bumper_tpu")}
 	shot(xray, "proto1_xray.png", [(73, 50, 270), centre, (0, 1, 0)], opacity={"part_body": 0.15, "part_front_plate": 0.12})
 	# inside of the body (front plate removed)
 	inside = {k: v for k, v in everything.items() if k in ("part_body", "elec_battery_3000mAh", "elec_lolin_s3_pro", "elec_max98357a", "elec_usb_c_plug")}
@@ -95,7 +100,7 @@ def main():
 	front_side = {
 		k: v
 		for k, v in everything.items()
-		if k not in ("part_body", "elec_battery_3000mAh", "elec_lolin_s3_pro", "elec_max98357a", "elec_usb_c_plug")
+		if k not in ("part_body", "part_bumper_tpu", "elec_battery_3000mAh", "elec_lolin_s3_pro", "elec_max98357a", "elec_usb_c_plug")
 	}
 	shot(front_side, "proto1_front_plate_inside.png", [(68, -40, -200), (68, 50, 20), (0, 1, 0)])
 	# exploded
