@@ -68,13 +68,19 @@ X_IN0, X_IN1 = WALL, W - WALL  # interior
 Y_IN0, Y_IN1 = WALL, H - WALL
 
 # Card / cartridge slot ------------------------------------------------------
-CARD_W, CARD_L, CARD_T = 58.0, 64.0, 4.0  # printed cartridge with NFC sticker
+CARD_W, CARD_T = 58.0, 4.0  # printed cartridge with NFC sticker
 NFC_STICKER_D = 25.0  # NTAG215 sticker, 25 mm round
 CH_W = CARD_W + 1.0  # channel width
 CH_H = CARD_T + 0.6  # channel height
 CH_X0 = 15.0
 CH_X1 = CH_X0 + CH_W
 CARD_STOP = 50.0  # lower end of the channel (card rests here)
+# Game Boy style: the cartridge disappears completely in the slot (top edge
+# 0.5 mm below the body). It clicks into place with a flexible finger on its
+# left edge, and you push it out with your thumb on the ridges in the window.
+CARD_L = H - CARD_STOP - 0.5
+CARD_CLICK_Y = 13.0  # detent bump, measured from the lower end of the card
+CARD_CLICK_BUMP = 1.0  # how far the bump sticks out of the card edge
 RAIL = 5.0  # width of the guide rails / bottom stop
 WINDOW_LIP = 5.0  # how far the front plate overlaps the card
 CARRIER_T = 1.6  # NFC reader carrier = floor of the card channel
@@ -163,7 +169,15 @@ ENC_HOLE_D = 7.4
 # Child safety: the knob is larger than the 31.7 mm small-parts cylinder and
 # locked on the D-flat with one of the M3 x 12 case screws (sunk in from the
 # side), so it cannot be pulled off and no extra set screw is needed.
-KNOB_D, KNOB_H, KNOB_GAP = 36.0, 14.0, 0.6
+# Kid-proof: the encoder sits in a well, so the knob only sticks out ~10 mm
+# (was ~15). Knocks from the side land on the well wall, a push or a drop onto
+# the knob lands on the well floor right after the push switch has clicked;
+# the encoder shaft only has to turn the knob.
+KNOB_WELL = 3.5  # depth of the well in the front plate (0.5 mm left above the board)
+KNOB_WELL_CLR = 0.75  # radial gap knob <-> well wall
+KNOB_PUSH_STOP = 1.0  # knob <-> well floor (> EC11 push travel)
+Z_ENC = D - KNOB_WELL - PANEL  # encoder mounting face (back of the well floor)
+KNOB_D = 36.0
 KNOB_SET_SCREW_D = 2.5  # pilot for the M3 x 12 locking screw (self-threading)
 KNOB_SCREW_L = 12.0
 
@@ -178,6 +192,13 @@ SCREWS = [(6.6, 62.0), (140.0, 44.0), (88.0, 93.0), (88.0, 41.0)]
 ANTENNA_CLEAR = 10.0  # mm in front of the board end
 ANTENNA_LEN = 7.0  # antenna area on the module
 SCREW_BOSS_D, SCREW_PILOT_D, SCREW_CLEAR_D, SCREW_HEAD_D = 6.0, 2.5, 3.4, 6.6
+
+# TPU bumper: soft sleeve around all four sides, wraps over the front and back
+# edges like a phone case. Stretched on, no screws, no glue.
+BUMPER_T = 3.0  # side wall thickness
+BUMPER_LIP = 2.0  # how far it reaches over the front and back faces
+BUMPER_LIP_T = 1.6  # thickness over the faces
+BUMPER_R = 2.5  # rounding of the outer edges
 
 
 # ---------------------------------------------------------------------------
@@ -312,12 +333,13 @@ def button_switch_keepout() -> Part:
 def encoder_keepout() -> Part:
 	x, y = ENC
 	bx, by, bh = ENC_BODY
-	body = block(x - bx / 2, y - by / 2, Z_PANEL - bh, x + bx / 2, y + by / 2, Z_PANEL)
-	pins = block(x - bx / 2, y - by / 2 - 1.5, Z_PANEL - bh - 4.0, x + bx / 2, y + by / 2 + 1.5, Z_PANEL - bh)
-	bushing = rod(x, y, Z_PANEL, Z_PANEL + ENC_BUSHING_L, ENC_BUSHING_D)
-	nut = rod(x, y, D, D + 2.0, 11.0)
-	shaft = rod(x, y, Z_PANEL + ENC_BUSHING_L, Z_PANEL + ENC_SHAFT_L, ENC_SHAFT_D)
-	shaft = shaft - block(x - 4, y + 1.5, Z_PANEL + ENC_SHAFT_L - ENC_FLAT_L, x + 4, y + 4, Z_PANEL + ENC_SHAFT_L + 1)  # D-flat
+	z = Z_ENC
+	body = block(x - bx / 2, y - by / 2, z - bh, x + bx / 2, y + by / 2, z)
+	pins = block(x - bx / 2, y - by / 2 - 1.5, z - bh - 4.0, x + bx / 2, y + by / 2 + 1.5, z - bh)
+	bushing = rod(x, y, z, z + ENC_BUSHING_L, ENC_BUSHING_D)
+	nut = rod(x, y, z + PANEL, z + PANEL + 2.0, 11.0)
+	shaft = rod(x, y, z + ENC_BUSHING_L, z + ENC_SHAFT_L, ENC_SHAFT_D)
+	shaft = shaft - block(x - 4, y + 1.5, z + ENC_SHAFT_L - ENC_FLAT_L, x + 4, y + 4, z + ENC_SHAFT_L + 1)  # D-flat
 	return body + pins + bushing + nut + shaft
 
 
@@ -432,6 +454,8 @@ def build_front_plate() -> Part:
 	plate = plate + block(CH_X0 - RAIL, CARD_STOP - RAIL, Z_CH0, CH_X1 + RAIL, CARD_STOP, Z_PANEL + 0.1)
 	for x, y in carrier_screws():
 		plate = plate - rod(x, y, Z_CH0 - 1, Z_CH0 + 6, 1.6)
+	# detent groove in the left rail for the click finger of the cartridge
+	plate = plate - rod(CH_X0 + 0.3, CARD_STOP + CARD_CLICK_Y, Z_CH0 - 1, Z_PANEL, 2.6)
 	# window to see and grab the card, open to the top edge
 	plate = plate - block(CH_X0 + WINDOW_LIP, CARD_STOP + WINDOW_LIP, Z_PANEL - 1, CH_X1 - WINDOW_LIP, H + 1, D + 1)
 
@@ -456,8 +480,11 @@ def build_front_plate() -> Part:
 		plate = plate + rod(bx, by, Z_BTN_PCB_TOP, Z_PANEL + 0.1, 5.5)
 		plate = plate - rod(bx, by, Z_BTN_PCB_TOP - 1, Z_BTN_PCB_TOP + 6, 1.6)
 
-	# encoder (panel mount with its nut)
-	plate = plate - rod(*ENC, Z_PANEL - 1, D + 1, ENC_HOLE_D)
+	# encoder in a well (panel mount with its nut on the well floor)
+	well_d = KNOB_D + 2 * KNOB_WELL_CLR
+	plate = plate + rod(*ENC, Z_ENC, Z_PANEL + 0.1, well_d + 2 * 1.6)
+	plate = plate - rod(*ENC, Z_ENC + PANEL, D + 1, well_d)
+	plate = plate - rod(*ENC, Z_ENC - 1, D + 1, ENC_HOLE_D)
 
 	# status LED: holder tube + light hole
 	plate = plate + rod(*LED, D - 7.9, Z_PANEL + 0.1, 8.5)
@@ -517,14 +544,16 @@ def build_button(name: str, x: float) -> Part:
 
 def build_knob() -> Part:
 	x, y = ENC
-	z0 = D + KNOB_GAP
-	knob = rod(x, y, z0, z0 + KNOB_H, KNOB_D)
-	knob = fillet(knob.edges().group_by(Axis.Z)[-1], 2.0)
-	for i in range(30):  # grip ridges
-		knob = knob - (Pos(x, y, z0 - 1) * Rot(0, 0, i * 12) * Pos(KNOB_D / 2 + 0.6, 0, 0) * Cylinder(1.2, KNOB_H - 2, align=C_C_MIN))
-	knob = knob - rod(x, y, z0 - 1, D + 2.0 + 1.1, 12.5)  # nut recess
-	knob = knob - rod(x, y, z0 - 1, Z_PANEL + ENC_BUSHING_L + 0.6, ENC_BUSHING_D + 0.8)  # bushing
-	shaft_top = Z_PANEL + ENC_SHAFT_L
+	z_floor = Z_ENC + PANEL  # top of the well floor
+	z0 = z_floor + KNOB_PUSH_STOP
+	shaft_top = Z_ENC + ENC_SHAFT_L
+	knob_h = shaft_top + 1.5 - z0
+	knob = rod(x, y, z0, z0 + knob_h, KNOB_D)
+	knob = fillet(knob.edges().group_by(Axis.Z)[-1], 3.0)
+	for i in range(30):  # grip ridges, only on the part above the front plate
+		knob = knob - (Pos(x, y, D + 0.8) * Rot(0, 0, i * 12) * Pos(KNOB_D / 2 + 0.6, 0, 0) * Cylinder(1.2, z0 + knob_h - D - 3.0, align=C_C_MIN))
+	knob = knob - rod(x, y, z0 - 1, z_floor + 2.0 + 1.1, 12.5)  # nut recess
+	knob = knob - rod(x, y, z0 - 1, Z_ENC + ENC_BUSHING_L + 0.6, ENC_BUSHING_D + 0.8)  # bushing
 	bore = rod(x, y, z0 - 1, shaft_top + 0.5, ENC_SHAFT_D + 0.3)
 	flat = block(x - 5, y + 1.6, shaft_top - ENC_FLAT_L + 0.5, x + 5, y + 5, shaft_top + 1.0)  # D-flat (shaft: 4.5 mm)
 	knob = knob - (bore - flat)
@@ -536,7 +565,7 @@ def build_knob() -> Part:
 	knob = knob - radial * Cylinder(KNOB_SET_SCREW_D / 2, y_head, align=C_C_MIN)
 	knob = knob - radial * Pos(0, 0, y_head - 1.7) * Cone(SCREW_CLEAR_D / 2, SCREW_HEAD_D / 2, 1.7, align=C_C_MIN)
 	knob = knob - radial * Pos(0, 0, y_head - 0.01) * Cylinder(SCREW_HEAD_D / 2 + 0.3, KNOB_D, align=C_C_MIN)
-	knob = knob - rod(x, y - KNOB_D / 2 + 5, z0 + KNOB_H - 0.8, z0 + KNOB_H + 1, 3.0)  # marker dot
+	knob = knob - rod(x, y - KNOB_D / 2 + 6, z0 + knob_h - 0.8, z0 + knob_h + 1, 3.0)  # marker dot
 	return knob
 
 
@@ -550,12 +579,37 @@ def build_cartridge() -> Part:
 	card = slab(x0, y0, x0 + CARD_W, y0 + CARD_L, z0, z0 + CARD_T, 3.0)
 	ax, ay = rc522_to_assembly(*RC522_ANTENNA)
 	card = card - rod(ax, ay, z0 - 1, z0 + 0.6, NFC_STICKER_D + 0.6)
-	label = block(x0 + 4, y0 + 4, z0 + CARD_T - 0.4, x0 + CARD_W - 4, y0 + CARD_L - 16, z0 + CARD_T + 1)
+	label = block(x0 + 8, y0 + 8, z0 + CARD_T - 0.4, x0 + CARD_W - 8, y0 + CARD_L - 14, z0 + CARD_T + 1)
 	card = card - label
-	for i in range(3):  # grip ridges on the part that sticks out
-		yr = y0 + CARD_L - 4 - i * 3
-		card = card + block(x0 + 6, yr - 0.6, z0 + CARD_T, x0 + CARD_W - 6, yr + 0.6, z0 + CARD_T + 0.6)
+	for i in range(4):  # thumb grooves, reachable through the window
+		yr = y0 + CARD_L - 3 - i * 2.6
+		card = card - block(x0 + 10, yr - 0.6, z0 + CARD_T - 0.6, x0 + CARD_W - 10, yr + 0.6, z0 + CARD_T + 1)
+	# click finger on the left edge: a slot frees a 1.6 mm wide strip whose
+	# bump snaps into the groove in the rail
+	f_w, slot_w, f_l = 1.6, 1.0, 22.0
+	yb = y0 + CARD_CLICK_Y
+	card = card - block(x0 + f_w, yb - 3.0, z0 - 1, x0 + f_w + slot_w, yb - 3.0 + f_l, z0 + CARD_T + 1)
+	card = card - block(x0 - 1, yb - 4.0, z0 - 1, x0 + f_w + slot_w, yb - 3.0, z0 + CARD_T + 1)
+	card = card + rod(x0 + 1.1 - CARD_CLICK_BUMP, yb, z0, z0 + CARD_T, 2.2)
 	return card
+
+
+def build_bumper() -> Part:
+	"""TPU sleeve around the four sides; printed back-face down."""
+	t, lip, lt = BUMPER_T, BUMPER_LIP, BUMPER_LIP_T
+	outer = slab(-t, -t, W + t, H + t, -lt, D + lt, R_CORNER + t)
+	outer = fillet(outer.edges().group_by(Axis.Z)[0] + outer.edges().group_by(Axis.Z)[-1], BUMPER_R)
+	bumper = outer - slab(0, 0, W, H, 0, D, R_CORNER)
+	for z0, z1 in ((-lt - 1, 0.01), (D - 0.01, D + lt + 1)):
+		bumper = bumper - slab(lip, lip, W - lip, H - lip, z0, z1, R_CORNER - lip)
+	# card slot and the window above it
+	bumper = bumper - block(CH_X0, H - lip - 1, Z_CH0, CH_X1, H + t + 1, D + lt + 1)
+	# USB-C: same opening as the recess in the body, so the plug reaches in
+	usb_y, usb_z = USB_C
+	rw, rh = USB_RECESS
+	hole = Pos(W - 1, usb_y, usb_z) * Rot(0, 90, 0) * Box(rh, rw, t + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+	bumper = bumper - fillet(hole.edges().filter_by(Axis.X), 3.0)
+	return bumper
 
 
 # ---------------------------------------------------------------------------
@@ -570,6 +624,7 @@ def build_printed_parts() -> dict[str, Part]:
 		"nfc_carrier": build_carrier(),
 		"volume_knob": build_knob(),
 		"cartridge": build_cartridge(),
+		"bumper_tpu": build_bumper(),
 	}
 	for name, x in BUTTONS.items():
 		parts[f"button_{name}"] = build_button(name, x)
@@ -583,6 +638,7 @@ PRINT_ROTATION = {
 	"nfc_carrier": (180, 0, 0),
 	"volume_knob": (0, 0, 0),
 	"cartridge": (0, 0, 0),
+	"bumper_tpu": (0, 0, 0),
 	"button_play": (180, 0, 0),
 	"button_pause": (180, 0, 0),
 }
