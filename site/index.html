@@ -41,12 +41,19 @@ nav .scroll{display:flex;gap:4px;margin-left:auto;font-weight:700}
 nav .scroll a{flex:none;padding:10px 12px;border-radius:999px;text-decoration:none;white-space:nowrap}
 .logo{flex:none}
 nav .scroll a:hover{background:#2f2a3d12}
+nav .scroll{min-width:0}
+.lang{flex:none;display:flex;background:#fff;border-radius:999px;padding:3px;box-shadow:inset 0 0 0 2px #2f2a3d22}
+.lang a{padding:6px 11px;border-radius:999px;font:700 14px Fredoka,sans-serif;text-decoration:none;color:var(--soft)}
+.lang a[aria-current]{background:var(--onsun);color:#fff}
+.lang a:not([aria-current]):hover{color:var(--ink)}
 </style>
 <nav><div class="wrap">
 <a class="logo" href="#top"><i></i>Ullibox</a>
 <div class="scroll">
-<a href="#idee">Idee</a><a href="#rechner">Rechner</a><a href="#funktion">So geht's</a><a href="#bauen">Selber bauen</a><a href="#pakete">Pakete</a><a href="#bedienung">Bedienung</a><a href="https://github.com/ReggaeUlli/ullibox">GitHub</a><a href="en/" hreflang="en" lang="en">English</a>
-</div></div></nav>
+<a href="#idee">Idee</a><a href="#rechner">Rechner</a><a href="#funktion">So geht's</a><a href="#bauen">Selber bauen</a><a href="#pakete">Pakete</a><a href="#bedienung">Bedienung</a><a href="https://github.com/ReggaeUlli/ullibox">GitHub</a>
+</div>
+<div class="lang" role="group" aria-label="Sprache / Language"><a href="./" hreflang="de" lang="de" aria-current="page">DE</a><a href="en/" hreflang="en" lang="en">EN</a></div>
+</div></nav>
 
 <style>
 .hero{background:var(--sun);color:var(--onsun);padding-top:clamp(28px,4vw,56px);padding-bottom:0}
