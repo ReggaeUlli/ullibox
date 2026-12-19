@@ -122,7 +122,8 @@ The STL files in `output/stl/` are already rotated into print orientation.
 | `nfc_carrier` | card side down | none | 100 % infill (it's thin) |
 | `button_play`, `button_pause` | top down | none | the 2 mm flange overhang prints fine |
 | `volume_knob` | as is | none | the locking-screw hole is horizontal; the M3 screw cuts its own thread in PETG |
-| `cartridge` | back down | none | print one per story, add a label in the front recess |
+| `cartridge` | back down | none | print one per story, add a label in the front recess. The slot on the left edge makes a spring finger that clicks into the slot – 100 % infill |
+| `bumper_tpu` | back lip down | none | **TPU 95A**, 20–30 mm/s, retraction low or off. The front lip is a 2 mm overhang, TPU handles that |
 
 ## Assembly
 
@@ -131,31 +132,42 @@ The STL files in `output/stl/` are already rotated into print orientation.
    (back side first) onto the four pegs of the NFC carrier and melt the peg
    tips with a soldering iron.
 2. Screw the carrier onto the guide rails of the front plate (4 × M2). Slide a
-   cartridge in to check it moves freely.
+   cartridge in: it disappears completely in the slot and clicks in at the
+   bottom. To take it out, push it up with your thumb on the grooves in the
+   window.
 3. **Speaker:** place it into the square fence over the four pegs and melt
    the peg tips with a soldering iron, like the RC522 (trim long tips first).
 4. **Buttons:** insert both caps from the inside, then screw the switch board
    onto the two standoffs (switch actuators centred under the caps).
-5. **Encoder:** through the hole, nut on the front, then push the knob on and
-   tighten an M3 × 12 countersunk screw (the same as for the case) through the
-   side hole onto the flat of the shaft.
+5. **Encoder:** from behind through the hole in the floor of the round well,
+   nut on the well floor. Push the knob on and tighten an M3 × 12 countersunk
+   screw (the same as for the case) through the side hole onto the flat of the
+   shaft. The knob sits in the well: knocks from the side land on the well
+   wall, and pressing hard lands on the well floor right after the switch has
+   clicked, so the encoder is never the part that takes the hit.
 6. **LED:** press it into the holder tube from inside, a drop of hot glue.
 7. **Body:** press the LOLIN board into the cradle, USB‑C through the wall
    opening. Stick the amp into its frame with foam tape. Put the battery into
    its pocket (foam tape, never squeeze or pierce a LiPo).
 8. Wire everything (table above), flash a test firmware, test.
 9. Close with 4 × M3 × 12 from the back.
+10. **Bumper:** stretch the TPU bumper over the box, back lip first, then
+    roll it over the front edge. Card slot and USB-C stay open.
 
 Only two screw types in total: 5 × M3 × 12 countersunk and 6 × M2 × 6
 self-tapping.
 
 ## Child safety
 
+* **Drops and knocks:** a TPU bumper wraps all edges and corners. Nothing
+  sticks out except the knob (about 10 mm, sunk into a well that takes side
+  knocks and hard presses instead of the encoder) and the buttons (2.5 mm).
+  The cartridge sits completely inside.
 * **No shock risk:** the highest voltage anywhere is 5 V (USB) / 4.2 V
   (battery), nothing connects to mains power.
 * **Small parts:** buttons are held by a flange from inside, the knob (36 mm)
   is larger than the 31.7 mm small-parts test cylinder and screwed on,
-  cartridges are 58 × 64 mm, the LED is glued in flush. The box only opens
+  cartridges are 58 × 49.5 mm and sit completely inside the box, the LED is glued in flush. The box only opens
   with a screwdriver.
 * **Battery:** use a LiPo with protection board. The board's charger has no
   temperature sensor – charge on a shelf or desk, not in a bed or under a

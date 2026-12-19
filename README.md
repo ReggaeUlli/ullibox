@@ -46,7 +46,9 @@ USB-C ──► LOLIN S3 Pro ──┬── SPI ──┬── microSD (onboar
                          └── GPIO ──── RGB status LED
 ```
 
-Case: 146 × 100 × 30 mm, body + front plate, PETG, no supports. Firmware:
+Case: 146 × 100 × 30 mm, body + front plate in PETG, no supports, plus a soft
+TPU bumper (152 × 106 × 33 mm with it). The cartridge disappears completely
+in the slot like on a Game Boy, the volume knob sits in a well. Firmware:
 PlatformIO project in [firmware/](firmware/).
 
 ## Development

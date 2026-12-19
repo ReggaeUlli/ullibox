@@ -24,7 +24,8 @@ Build guide (wiring, printing, assembly): [prototype-1.md](prototype-1.md)
 | 6 | M2 × 6 self-tapping screw | 4 × NFC carrier → front plate, 2 × switch board → standoffs |
 | n | NTAG215 stickers, 25 mm round | One per cartridge |
 | – | Silicone wire 26–28 AWG, foam tape, hot glue | |
-| – | **PETG** filament | Recommended for body, front plate and knob: tougher than PLA and doesn't soften in a warm car |
+| – | **PETG** filament | Body, front plate, knob, buttons, carrier, cartridges: tougher than PLA and doesn't soften in a warm car |
+| – | **TPU 95A** filament, ~45 g | The soft bumper around the box |
 
 Printed parts (STL files in the release, or `output/stl/` after running `hardware-design.py`):
-body, front_plate, nfc_carrier, button_play, button_pause, volume_knob, cartridge (one per story).
+body, front_plate, nfc_carrier, button_play, button_pause, volume_knob, cartridge (one per story) in PETG, bumper_tpu in TPU.
