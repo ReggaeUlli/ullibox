@@ -86,10 +86,10 @@ def main():
 	everything = load()
 	centre = (73, 50, 15)
 	# front view, standing upright (y is up)
-	shot(everything, "proto1_front.png", [(170, -120, 230), centre, (0, 1, 0)])
+	shot(everything, "proto1_front.png", [(205, -95, 265), (100, 54, 12), (0, 1, 0)])
 	# without the TPU bumper
 	bare = {k: v for k, v in everything.items() if k != "part_bumper_tpu"}
-	shot(bare, "proto1_front_no_bumper.png", [(170, -120, 230), centre, (0, 1, 0)])
+	shot(bare, "proto1_front_no_bumper.png", [(205, -95, 265), (100, 54, 12), (0, 1, 0)])
 	# x-ray: transparent shell
 	xray = {k: v for k, v in everything.items() if k not in ("usb_c_plug", "part_bumper_tpu")}
 	shot(xray, "proto1_xray.png", [(73, 50, 270), centre, (0, 1, 0)], opacity={"part_body": 0.15, "part_front_plate": 0.12})
