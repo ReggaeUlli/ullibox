@@ -28,4 +28,4 @@ Build guide (wiring, printing, assembly): [prototype-1.md](prototype-1.md)
 | – | **TPU 95A** filament, ~45 g | The soft bumper around the box |
 
 Printed parts (STL files in the release, or `output/stl/` after running `hardware-design.py`):
-body, front_plate, nfc_carrier, button_play, button_pause, volume_knob, cartridge (one per story) in PETG, bumper_tpu in TPU.
+body, front_plate and volume_knob in one theme (`_basis`, `_bagger` or `_elefant`), plus nfc_carrier, button_play, button_pause, cartridge (one per story) in PETG, bumper_tpu in TPU. The body with handle needs a 220 × 220 mm bed.

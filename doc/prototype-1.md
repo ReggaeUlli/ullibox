@@ -39,8 +39,12 @@ everything still fits.
 * **Volume:** EC11 rotary encoder with push switch (software volume limit for
   kids, push = play/pause). The 36 mm knob is larger than a small-parts test
   cylinder and locked with an M3 × 12 screw from the side.
+* **Layout:** board bottom left (USB‑C through the left wall), battery
+  bottom right, amp between the card guide and the speaker – the right side
+  stays free for the carrying handle.
 * **Wi‑Fi antenna:** 10 mm free space between the ESP32 antenna and the
-  battery, checked by the fit check.
+  battery, checked by the fit check. Route the battery lead along the top
+  edge of the board, not across the antenna end.
 * **Cartridge slot:** the card slides in from the top as before, but the
   channel floor is now a separate *NFC carrier* plate. The RC522 is mounted
   back-side-up directly behind it, so the tag is ~3 mm from the antenna.
@@ -112,18 +116,36 @@ normal volume → 10–15 h of playback per charge.
 
 **PETG** recommended (PLA works for a first test fit), 0.4 mm nozzle, 0.2 mm
 layers. PETG is tougher when the box is dropped and doesn't soften at 55 °C
-like PLA (a car in summer). All parts fit a 180 × 180 mm bed.
+like PLA (a car in summer). The body with its handle needs a **220 × 220 mm
+bed** (Creality K1, Prusa MK4, Bambu A1/P1); all other parts are small.
+
+### Themes
+
+Body, front plate and knob come in three themes – print one set:
+
+| Theme | Handle (part of the body) | Front plate | Knob |
+|---|---|---|---|
+| `basis` | round arch | plain | grip ridges |
+| `bagger` | excavator arm with bucket | engraved crawler track and cab | wheel with hub and bolts |
+| `elefant` | trunk | engraved ear, eye, smile, tail | foot with three toenails |
+
+The engraved lines are 0.5 mm deep painting guides. Print in white and paint
+with acrylic paint, then a water-based clear coat. Use paints made for toys
+(EN 71-3). Painting ideas: [doc/themes.png](themes.png).
+
+![Painting ideas](themes.png)
+
 The STL files in `output/stl/` are already rotated into print orientation.
 
 | Part | Orientation (already in the STL) | Supports | Notes |
 |---|---|---|---|
-| `body` | floor down | none | 15 % infill is fine |
-| `front_plate` | face down | none | the screw bosses are 25 mm tall columns – use 3 perimeters |
+| `body_<theme>` | floor down | none | 15 % infill is fine; the handle lies flat on the bed, so its layers run along the arch – use 4 perimeters there |
+| `front_plate_<theme>` | face down | none | the screw bosses are 25 mm tall columns – use 3 perimeters |
 | `nfc_carrier` | card side down | none | 100 % infill (it's thin) |
 | `button_play`, `button_pause` | top down | none | the 2 mm flange overhang prints fine |
-| `volume_knob` | as is | none | the locking-screw hole is horizontal; the M3 screw cuts its own thread in PETG |
+| `volume_knob_<theme>` | as is | none | the locking-screw hole is horizontal; the M3 screw cuts its own thread in PETG |
 | `cartridge` | back down | none | print one per story, add a label in the front recess. The slot on the left edge makes a spring finger that clicks into the slot – 100 % infill |
-| `bumper_tpu` | back lip down | none | **TPU 95A**, 20–30 mm/s, retraction low or off. The front lip is a 2 mm overhang, TPU handles that |
+| `bumper_tpu` | back lip down | none | **TPU 95A**, 20–30 mm/s, retraction low or off. The front lip is a 2 mm overhang, TPU handles that. C-shaped: open on the right, where the handle sits |
 
 ## Assembly
 
@@ -146,13 +168,15 @@ The STL files in `output/stl/` are already rotated into print orientation.
    wall, and pressing hard lands on the well floor right after the switch has
    clicked, so the encoder is never the part that takes the hit.
 6. **LED:** press it into the holder tube from inside, a drop of hot glue.
-7. **Body:** press the LOLIN board into the cradle, USB‑C through the wall
-   opening. Stick the amp into its frame with foam tape. Put the battery into
+7. **Body:** press the LOLIN board into the cradle, USB‑C through the opening
+   in the left wall. Stick the amp into its frame with foam tape. Put the battery into
    its pocket (foam tape, never squeeze or pierce a LiPo).
 8. Wire everything (table above), flash a test firmware, test.
 9. Close with 4 × M3 × 12 from the back.
 10. **Bumper:** stretch the TPU bumper over the box, back lip first, then
-    roll it over the front edge. Card slot and USB-C stay open.
+    roll it over the front edge. It wraps top, left, bottom and the
+    lower right corner; the handle protects the right side. Card slot and
+    USB-C stay open.
 
 Only two screw types in total: 5 × M3 × 12 countersunk and 6 × M2 × 6
 self-tapping.

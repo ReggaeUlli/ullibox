@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import math
 import os
 import sys
 from dataclasses import dataclass
@@ -29,14 +30,23 @@ from build123d import (
 	Align,
 	Axis,
 	Box,
+	Circle,
 	Compound,
 	Cone,
 	Cylinder,
+	Ellipse,
 	Part,
 	Polygon,
 	Pos,
+	Rectangle,
 	RectangleRounded,
 	Rot,
+	SlotCenterToCenter,
+	offset,
+	Vector,
+	Spline,
+	Side,
+	chamfer,
 	export_step,
 	export_stl,
 	extrude,
@@ -113,14 +123,14 @@ SPK_HOLE_PITCH = 32.5  # M2.5 holes, square pattern
 SPK_FRAME_T = 3.0  # max. frame thickness at the mounting holes
 SPK_PEG_D = 2.3  # heat-stake pegs through the frame holes (no screws)
 SPK_GASKET = 1.5  # spacer / seal between front plate and speaker
-SPK_X0, SPK_Y0 = 98.0, 54.0
+SPK_X0, SPK_Y0 = 96.8, 54.0
 SPK_C = (SPK_X0 + SPK / 2, SPK_Y0 + SPK / 2)
 GRILLE_D, GRILLE_HOLE, GRILLE_PITCH = 33.0, 2.4, 4.0
 
 # Battery: any 50 x 60 mm LiPo pouch with JST-PH and protection board ------
 # Reference: PKCELL LP785060 2500 mAh, max. 63 x 51 x 8.1 mm. Also fits the
 # common 755060 (3000 mAh, 7.5 x 50 x 60) and 805060 (8 x 50 x 60) packs.
-BAT_X0, BAT_Y0 = 4.0, 4.0
+BAT_X0, BAT_Y0 = X_IN1 - 1.6 - 63.5, 4.0  # bottom right (clear of the rounded inner corner)
 BAT_L, BAT_W, BAT_T = 63.5, 51.5, 8.6
 
 # LOLIN S3 Pro (ESP32-S3, USB-C, microSD, LiPo charger), 65.3 x 25.4 -------
@@ -129,8 +139,9 @@ MCU_PCB_T = 1.6
 MCU_STANDOFF = 3.0
 MCU_TOP_H = 6.0  # tallest top-side part (battery JST plug)
 MCU_BOT_H = 2.5
-MCU_X1 = X_IN1 - 0.6  # USB-C end close to the right wall
-MCU_X0 = MCU_X1 - MCU_L
+# USB-C on the LEFT side, so the whole right side is free for the handle
+MCU_X0 = X_IN0 + 0.6  # USB-C end close to the left wall
+MCU_X1 = MCU_X0 + MCU_L  # antenna end
 MCU_Y0 = 5.0
 MCU_Z_PCB = FLOOR + MCU_STANDOFF
 USB_C = (MCU_Y0 + MCU_W / 2, MCU_Z_PCB + MCU_PCB_T + 1.6)  # (y, z) centre
@@ -139,8 +150,8 @@ USB_RECESS = (15.0, 10.0)  # outside pocket for the plug over-mould
 USB_RECESS_DEPTH = 1.4  # leaves 1.0 mm of wall around the receptacle
 
 # MAX98357A breakout (19.4 x 17.8, with screw terminal) ---------------------
-AMP_X0, AMP_Y0 = 102.0, 34.0
-AMP_L, AMP_W, AMP_H = 19.4, 17.8, 12.0
+AMP_X0, AMP_Y0 = 79.8, 59.0  # between card guide and speaker, turned 90 degrees
+AMP_L, AMP_W, AMP_H = 17.8, 19.4, 12.0
 
 # Buttons: printed caps on 12 x 12 x 7.3 mm tactile switches ---------------
 BUTTON_Y = 24.0
@@ -185,7 +196,7 @@ KNOB_SCREW_L = 12.0
 LED = (80.0, 24.0)
 
 # Screws front plate <-> body: M3 x 12 countersunk from the back -----------
-SCREWS = [(6.6, 62.0), (140.0, 44.0), (88.0, 93.0), (88.0, 41.0)]
+SCREWS = [(6.6, 62.0), (140.4, 59.6), (88.0, 93.0), (73.5, 41.0)]
 
 # Wi-Fi: keep metal (battery, speaker, amp) away from the module antenna,
 # which sits at the end of the board opposite the USB-C port.
@@ -199,6 +210,20 @@ BUMPER_T = 3.0  # side wall thickness
 BUMPER_LIP = 2.0  # how far it reaches over the front and back faces
 BUMPER_LIP_T = 1.6  # thickness over the faces
 BUMPER_R = 2.5  # rounding of the outer edges
+
+# Carrying handle on the right side, printed in one piece with the body
+# (lies flat on the bed, so the layers run along the arch). Both ends are
+# attached to the box in every theme. Needs a 220 x 220 mm bed.
+#   basis    plain round arch
+#   bagger   excavator arm with bucket, the volume knob is a track wheel
+#   elefant  elephant trunk, the speaker is the ear, the volume knob a foot
+THEMES = ("basis", "bagger", "elefant")
+HANDLE_T = 27.6  # full depth of the body, flush with its front edge
+HANDLE_R = 6.0  # rounding of the edges you hold
+HANDLE_X0 = W - 1.5  # handle starts inside the right wall
+DECOR_DEPTH = 0.5  # engraved painting guides
+DECOR_W = 1.0
+BED = 220.0  # Creality K1, Prusa MK4, Bambu A1 / P1
 
 
 # ---------------------------------------------------------------------------
@@ -298,7 +323,7 @@ def mcu_keepout() -> Part:
 	# bottom-side parts; the outer 2.5 mm at both ends rest on the cradle ribs
 	board = board + block(MCU_X0 + 2.5, MCU_Y0, z_pcb - MCU_BOT_H, MCU_X1 - 2.5, MCU_Y0 + MCU_W, z_pcb)
 	usb_y, usb_z = USB_C
-	receptacle = block(MCU_X1 - 7.5, usb_y - 4.5, usb_z - 1.65, MCU_X1 + 0.5, usb_y + 4.5, usb_z + 1.65)
+	receptacle = block(MCU_X0 - 0.5, usb_y - 4.5, usb_z - 1.65, MCU_X0 + 7.5, usb_y + 4.5, usb_z + 1.65)
 	return board + receptacle
 
 
@@ -306,14 +331,14 @@ def antenna_clearance() -> Part:
 	"""No metal (battery, amp, speaker, wires bundles) near the Wi-Fi antenna."""
 	z0 = FLOOR
 	z1 = MCU_Z_PCB + MCU_PCB_T + 8.0
-	return block(MCU_X0 - ANTENNA_CLEAR, MCU_Y0, z0, MCU_X0 + ANTENNA_LEN, MCU_Y0 + MCU_W, z1)
+	return block(MCU_X1 - ANTENNA_LEN, MCU_Y0, z0, MCU_X1 + ANTENNA_CLEAR, MCU_Y0 + MCU_W, z1)
 
 
 def usb_plug_keepout() -> Part:
 	"""USB-C plug: metal shell inside the wall, over-mould outside."""
 	usb_y, usb_z = USB_C
-	shell = block(MCU_X1 + 0.5, usb_y - 4.2, usb_z - 1.3, W - USB_RECESS_DEPTH, usb_y + 4.2, usb_z + 1.3)
-	overmold = block(W - USB_RECESS_DEPTH, usb_y - 6.0, usb_z - 3.2, W + 25, usb_y + 6.0, usb_z + 3.2)
+	shell = block(USB_RECESS_DEPTH, usb_y - 4.2, usb_z - 1.3, MCU_X0 - 0.5, usb_y + 4.2, usb_z + 1.3)
+	overmold = block(-25, usb_y - 6.0, usb_z - 3.2, USB_RECESS_DEPTH, usb_y + 6.0, usb_z + 3.2)
 	return shell + overmold
 
 
@@ -371,7 +396,83 @@ def build_components(detail: bool) -> list[Component]:
 # ---------------------------------------------------------------------------
 
 
-def build_body() -> Part:
+def slot2d(p, q, w):
+	(x1, y1), (x2, y2) = p, q
+	angle = math.degrees(math.atan2(y2 - y1, x2 - x1))
+	return Pos((x1 + x2) / 2, (y1 + y2) / 2) * Rot(0, 0, angle) * SlotCenterToCenter(math.hypot(x2 - x1, y2 - y1), w)
+
+
+def handle_outline(theme: str) -> list:
+	"""2D faces of the handle (they may overlap); x < HANDLE_X0 is cut off."""
+	x0 = HANDLE_X0
+	if theme == "basis":
+		# full height, short and chunky: 32 mm out, 13 mm arch, 19 mm gap
+		outer = Pos(W - 3, 50.5) * RectangleRounded(70, 85, 18)
+		hole = Pos(W, 50.5) * RectangleRounded(38, 57, 9)
+		return [outer - hole]
+	if theme == "bagger":
+		elbow, wrist = (W + 20, 97), (W + 29, 48)
+		return [
+			slot2d((x0, 85), elbow, 14),  # boom
+			slot2d(elbow, wrist, 13),  # stick
+			slot2d((x0, 17), (W + 22, 17), 14),  # lower arm back to the box
+			Pos(*elbow) * Circle(8),
+			Pos(*wrist) * Circle(8),
+			Polygon((W + 18, 26), (W + 20, 12), (W + 32, 11), (W + 40, 26), (W + 38, 48), (W + 24, 52), align=None),  # bucket
+		]
+	if theme == "elefant":
+		# trunk: one smooth curve out of the head, down and back to the box
+		pts = [(x0, 84), (W + 14, 95), (W + 28, 88), (W + 34, 62), (W + 30, 38), (W + 20, 23), (W + 8, 19), (x0, 20)]
+		trunk = offset(Spline(*[Vector(x, y, 0) for x, y in pts]), 8.0, side=Side.BOTH)
+		return [make_face(trunk)]
+	raise ValueError(f"unknown theme {theme!r}")
+
+
+def build_handle(theme: str) -> Part:
+	keep = Pos(HANDLE_X0 + 100, 50) * Rectangle(200, 300)
+	handle = None
+	for face in handle_outline(theme):
+		solid = extrude(face & keep, HANDLE_T)
+		handle = solid if handle is None else handle + solid
+	top = [e for e in handle.edges().group_by(Axis.Z)[-1] if e.center().X > HANDLE_X0 + 0.3]
+	for r in (HANDLE_R, HANDLE_R - 1, HANDLE_R - 2):  # largest rounding the shape allows
+		try:
+			handle = fillet(top, r)
+			break
+		except (ValueError, Exception):
+			continue
+	try:  # 45 degree bottom edge: no elephant foot, prints without support
+		handle = chamfer([e for e in handle.edges().group_by(Axis.Z)[0] if e.center().X > HANDLE_X0 + 0.3], 1.0)
+	except Exception:
+		pass
+	return handle
+
+
+def decor_lines(theme: str) -> list[Part]:
+	"""Shallow engraved lines on the front as painting guides."""
+	z0, z1 = D - DECOR_DEPTH, D + 1
+	cuts = []
+	if theme == "bagger":
+		# crawler track around the buttons (front wheels) and the knob (drive wheel)
+		track = Pos(73.5, 24.5) * RectangleRounded(137, 41, 20.4)
+		inner = Pos(73.5, 24.5) * RectangleRounded(137 - 2 * DECOR_W, 41 - 2 * DECOR_W, 20.4 - DECOR_W)
+		cuts.append(extrude(Pos(0, 0, z0) * (track - inner), z1 - z0))
+		# cab around the card window (open at the top)
+		for x0_, y0_, x1_, y1_ in ((13.5, 49.5, 14.5, H + 1), (74.5, 49.5, 75.5, H + 1), (13.5, 49.5, 75.5, 50.5)):
+			cuts.append(block(x0_, y0_, z0, x1_, y1_, z1))
+	elif theme == "elefant":
+		cx, cy = SPK_C
+		ear = Pos(cx - 6, cy) * Ellipse(24, 23)
+		cuts.append(extrude(Pos(0, 0, z0) * (ear - Pos(cx - 6, cy) * Ellipse(24 - DECOR_W, 23 - DECOR_W)), z1 - z0))
+		cuts.append(rod(138.5, 87.0, z0 - 0.3, z1, 4.0))  # eye
+		smile = Pos(134, 72) * Circle(5) - Pos(134, 72) * Circle(5 - DECOR_W) - Pos(134, 75) * Rectangle(12, 8)
+		cuts.append(extrude(Pos(0, 0, z0) * smile, z1 - z0))
+		tail = Pos(6, 64) * Circle(6) - Pos(6, 64) * Circle(6 - DECOR_W) - Pos(-1, 64) * Rectangle(10, 14)
+		cuts.append(extrude(Pos(0, 0, z0) * tail, z1 - z0))
+	return cuts
+
+
+def build_body(theme: str = "basis") -> Part:
 	"""Back shell: floor + four walls, printed floor-down without supports."""
 	outer = slab(0, 0, W, H, 0, Z_PANEL, R_CORNER)
 	outer = fillet(outer.edges().group_by(Axis.Z)[0], R_EDGE)
@@ -381,31 +482,32 @@ def build_body() -> Part:
 	# card slot through the top wall (open towards the front plate)
 	body = body - block(CH_X0, Y_IN1 - 1, Z_CH0, CH_X1, H + 1, D)
 
-	# USB-C opening in the right wall
+	# USB-C opening in the left wall
 	usb_y, usb_z = USB_C
 	uw, uh = USB_HOLE
-	usb = Pos(X_IN1 - 1, usb_y, usb_z) * Rot(0, 90, 0) * Box(uh, uw, WALL + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+	usb = Pos(-1, usb_y, usb_z) * Rot(0, 90, 0) * Box(uh, uw, WALL + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
 	usb = fillet(usb.edges().filter_by(Axis.X), 2.5)
 	body = body - usb
 	# outside recess: brings the receptacle within ~1 mm of the surface so
 	# that the cable plug engages fully
 	rw, rh = USB_RECESS
-	recess = Pos(W - USB_RECESS_DEPTH, usb_y, usb_z) * Rot(0, 90, 0) * Box(rh, rw, 5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+	recess = Pos(-5 + USB_RECESS_DEPTH, usb_y, usb_z) * Rot(0, 90, 0) * Box(rh, rw, 5, align=(Align.CENTER, Align.CENTER, Align.MIN))
 	body = body - fillet(recess.edges().filter_by(Axis.X), 3.0)
 
-	# battery fence (left and bottom are the body walls)
+	# battery fence (right and bottom are the body walls); the left fence
+	# stops above the antenna end of the board
 	f_h = FLOOR + 6.0
-	body = body + block(BAT_X0, BAT_Y0 + BAT_W + 0.4, FLOOR - 0.1, BAT_X0 + 36, BAT_Y0 + BAT_W + 1.6, f_h)
-	body = body + block(BAT_X0 + BAT_L + 0.4, BAT_Y0, FLOOR - 0.1, BAT_X0 + BAT_L + 1.6, BAT_Y0 + BAT_W, f_h)
+	body = body + block(BAT_X0 + 20, BAT_Y0 + BAT_W + 0.4, FLOOR - 0.1, BAT_X0 + BAT_L - 8, BAT_Y0 + BAT_W + 1.4, f_h)
+	body = body + block(BAT_X0 - 1.6, MCU_Y0 + MCU_W + 0.5, FLOOR - 0.1, BAT_X0 - 0.4, BAT_Y0 + BAT_W, f_h)
 
 	# LOLIN S3 Pro cradle: end ribs carry the board, side fences locate it
 	y0, y1 = MCU_Y0, MCU_Y0 + MCU_W
 	body = body + block(MCU_X0, y0, FLOOR - 0.1, MCU_X0 + 2.5, y1, MCU_Z_PCB)
 	body = body + block(MCU_X1 - 2.5, y0, FLOOR - 0.1, MCU_X1, y1, MCU_Z_PCB)
 	fence_top = MCU_Z_PCB + MCU_PCB_T + 1.0
-	body = body + block(MCU_X0 - 1.6, y0 - 1.6, FLOOR - 0.1, MCU_X0 - 0.4, y1 + 1.6, fence_top)
+	body = body + block(MCU_X1 + 0.4, y0 - 1.6, FLOOR - 0.1, MCU_X1 + 1.6, y1 + 1.6, fence_top)
 	for ya, yb in ((y0 - 1.6, y0 - 0.4), (y1 + 0.4, y1 + 1.6)):
-		body = body + block(MCU_X0 + 8, ya, FLOOR - 0.1, MCU_X1 - 12, yb, fence_top)
+		body = body + block(MCU_X0 + 12, ya, FLOOR - 0.1, MCU_X1 - 8, yb, fence_top)
 
 	# low locating frame for the amplifier (stick it down with foam tape)
 	frame = block(AMP_X0 - 1.6, AMP_Y0 - 1.6, FLOOR - 0.1, AMP_X0 + AMP_L + 1.6, AMP_Y0 + AMP_W + 1.6, FLOOR + 1.5)
@@ -418,7 +520,7 @@ def build_body() -> Part:
 		body = body - rod(x, y, -1, FLOOR + 1, SCREW_CLEAR_D)
 		body = body - Pos(x, y, 0) * Cone(SCREW_HEAD_D / 2, SCREW_CLEAR_D / 2, (SCREW_HEAD_D - SCREW_CLEAR_D) / 2, align=C_C_MIN)
 		body = body - rod(x, y, -1, 0.01, SCREW_HEAD_D)
-	return body
+	return body + build_handle(theme)
 
 
 def speaker_grille() -> list[Part]:
@@ -435,7 +537,7 @@ def speaker_grille() -> list[Part]:
 	return holes
 
 
-def build_front_plate() -> Part:
+def build_front_plate(theme: str = "basis") -> Part:
 	"""Front plate with everything that is mounted to it; printed face-down."""
 	plate = slab(0, 0, W, H, Z_PANEL, D, R_CORNER)
 	plate = fillet(plate.edges().group_by(Axis.Z)[-1], R_EDGE)
@@ -495,6 +597,8 @@ def build_front_plate() -> Part:
 	for x, y in SCREWS:
 		plate = plate + rod(x, y, FLOOR + 0.3, Z_PANEL + 0.1, SCREW_BOSS_D)
 		plate = plate - rod(x, y, FLOOR, FLOOR + 14, SCREW_PILOT_D)
+	for cut in decor_lines(theme):
+		plate = plate - cut
 	return plate
 
 
@@ -542,7 +646,7 @@ def build_button(name: str, x: float) -> Part:
 	return part
 
 
-def build_knob() -> Part:
+def build_knob(theme: str = "basis") -> Part:
 	x, y = ENC
 	z_floor = Z_ENC + PANEL  # top of the well floor
 	z0 = z_floor + KNOB_PUSH_STOP
@@ -566,6 +670,16 @@ def build_knob() -> Part:
 	knob = knob - radial * Pos(0, 0, y_head - 1.7) * Cone(SCREW_CLEAR_D / 2, SCREW_HEAD_D / 2, 1.7, align=C_C_MIN)
 	knob = knob - radial * Pos(0, 0, y_head - 0.01) * Cylinder(SCREW_HEAD_D / 2 + 0.3, KNOB_D, align=C_C_MIN)
 	knob = knob - rod(x, y - KNOB_D / 2 + 6, z0 + knob_h - 0.8, z0 + knob_h + 1, 3.0)  # marker dot
+	top = z0 + knob_h
+	if theme == "bagger":  # wheel: hub ring and six bolts
+		knob = knob - (rod(x, y, top - DECOR_DEPTH, top + 1, 22) - rod(x, y, top - 1, top + 2, 22 - 2 * DECOR_W))
+		for i in range(6):
+			a = math.radians(i * 60 + 30)
+			knob = knob - rod(x + 7 * math.cos(a), y + 7 * math.sin(a), top - 0.8, top + 1, 2.4)
+	elif theme == "elefant":  # foot: three toenails along the lower edge
+		for a in (238, 270, 302):
+			r = math.radians(a)
+			knob = knob - rod(x + 12 * math.cos(r), y + 12 * math.sin(r), top - DECOR_DEPTH, top + 1, 5.6)
 	return knob
 
 
@@ -607,8 +721,10 @@ def build_bumper() -> Part:
 	# USB-C: same opening as the recess in the body, so the plug reaches in
 	usb_y, usb_z = USB_C
 	rw, rh = USB_RECESS
-	hole = Pos(W - 1, usb_y, usb_z) * Rot(0, 90, 0) * Box(rh, rw, t + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+	hole = Pos(-t - 1, usb_y, usb_z) * Rot(0, 90, 0) * Box(rh, rw, t + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
 	bumper = bumper - fillet(hole.edges().filter_by(Axis.X), 3.0)
+	# open on the right above the lower corner: the handle protects that side
+	bumper = bumper - block(W - R_CORNER - 1, R_CORNER, -BUMPER_LIP_T - 1, W + t + 1, H + t + 1, D + BUMPER_LIP_T + 1)
 	return bumper
 
 
@@ -617,12 +733,15 @@ def build_bumper() -> Part:
 # ---------------------------------------------------------------------------
 
 
-def build_printed_parts() -> dict[str, Part]:
+THEMED = ("body", "front_plate", "volume_knob")
+
+
+def build_printed_parts(theme: str = "basis") -> dict[str, Part]:
 	parts = {
-		"body": build_body(),
-		"front_plate": build_front_plate(),
+		"body": build_body(theme),
+		"front_plate": build_front_plate(theme),
 		"nfc_carrier": build_carrier(),
-		"volume_knob": build_knob(),
+		"volume_knob": build_knob(theme),
 		"cartridge": build_cartridge(),
 		"bumper_tpu": build_bumper(),
 	}
@@ -650,7 +769,8 @@ def bbox_overlap(a, b) -> bool:
 	return all(amin[i] < bmax[i] and bmin[i] < amax[i] for i in range(3))
 
 
-def check_fit(printed: dict[str, Part], components: list[Component], tolerance=0.01) -> list[str]:
+def check_fit(printed: dict[str, Part], components: list[Component], tolerance=0.01, only=None) -> list[str]:
+	"""Pairwise collision check; with `only`, just the pairs that involve those parts."""
 	solids = {f"part:{k}": v for k, v in printed.items()}
 	solids.update({f"elec:{c.name}": c.keepout for c in components})
 	skip = set()
@@ -662,14 +782,16 @@ def check_fit(printed: dict[str, Part], components: list[Component], tolerance=0
 	for (na, a), (nb, b) in itertools.combinations(solids.items(), 2):
 		if frozenset((na, nb)) in skip or not bbox_overlap(a, b):
 			continue
+		if only and not ({na, nb} & {f"part:{p}" for p in only}):
+			continue
 		volume = (a & b).volume
 		if volume > tolerance:
 			problems.append(f"{na} <-> {nb}: {volume:.2f} mm³ overlap")
-	# everything must fit on a 180 x 180 mm bed (Bambu A1 mini, Prusa Mini)
+	# everything must fit on the print bed
 	for name, part in printed.items():
 		size = (Rot(*PRINT_ROTATION[name]) * part).bounding_box().size
-		if size.X > 180 or size.Y > 180:
-			problems.append(f"part:{name} too large for a 180 mm bed: {size.X:.0f} x {size.Y:.0f}")
+		if size.X > BED - 5 or size.Y > BED - 5:
+			problems.append(f"part:{name} too large for a {BED:.0f} mm bed: {size.X:.0f} x {size.Y:.0f}")
 	return problems
 
 
@@ -679,12 +801,19 @@ def to_print_orientation(name: str, part: Part) -> Part:
 	return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * rotated
 
 
-def export(printed: dict[str, Part], components: list[Component]):
+def export(printed: dict[str, Part], components: list[Component], themed: dict[str, dict[str, Part]]):
+	"""STLs: common parts as <name>.stl, themed ones as <name>_<theme>.stl."""
 	(OUT / "stl").mkdir(parents=True, exist_ok=True)
 	(OUT / "assembly").mkdir(parents=True, exist_ok=True)
+	for old in (OUT / "stl").glob("*.stl"):
+		old.unlink()
 	for name, part in printed.items():
-		export_stl(to_print_orientation(name, part), str(OUT / "stl" / f"{name}.stl"))
+		if name not in THEMED:
+			export_stl(to_print_orientation(name, part), str(OUT / "stl" / f"{name}.stl"))
 		export_stl(part, str(OUT / "assembly" / f"part_{name}.stl"))
+	for theme, parts in themed.items():
+		for name, part in parts.items():
+			export_stl(to_print_orientation(name, part), str(OUT / "stl" / f"{name}_{theme}.stl"))
 	for c in components:
 		if c.clearance_only:
 			continue
@@ -715,21 +844,29 @@ def main(argv=None):
 	parser.add_argument("--no-show", action="store_true", help="do not send the model to the OCP CAD viewer")
 	parser.add_argument("--check-only", action="store_true", help="only run the fit check")
 	parser.add_argument("--no-detail", action="store_true", help="skip the detailed STEP models")
+	parser.add_argument("--theme", choices=THEMES, default="basis", help="theme for the assembly and the viewer")
 	args = parser.parse_args(argv)
 
-	printed = build_printed_parts()
+	printed = build_printed_parts(args.theme)
 	components = build_components(detail=not (args.no_detail or args.check_only))
 	problems = check_fit(printed, components)
+	themed = {args.theme: {n: printed[n] for n in THEMED}}
+	for theme in THEMES:
+		if theme == args.theme:
+			continue
+		parts = dict(printed, body=build_body(theme), front_plate=build_front_plate(theme), volume_knob=build_knob(theme))
+		problems += [f"[{theme}] {p}" for p in check_fit(parts, components, only=THEMED)]
+		themed[theme] = {n: parts[n] for n in THEMED}
 	if problems:
 		print("FIT CHECK FAILED:")
 		for p in problems:
 			print("  -", p)
 	else:
-		print(f"Fit check OK: {len(printed)} printed parts, {len(components)} electronic parts, no collisions.")
+		print(f"Fit check OK: {len(printed)} printed parts, {len(components)} electronic parts, themes {', '.join(THEMES)}, no collisions.")
 	if args.check_only:
 		return 1 if problems else 0
 
-	export(printed, components)
+	export(printed, components, themed)
 	print(f"Exported STL files to {OUT / 'stl'} and the assembly to {OUT / 'ullibox_assembly.step'}")
 
 	if not args.no_show:
