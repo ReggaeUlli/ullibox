@@ -39,8 +39,12 @@ everything still fits.
 * **Volume:** EC11 rotary encoder with push switch (software volume limit for
   kids, push = play/pause). The 36 mm knob is larger than a small-parts test
   cylinder and locked with an M3 × 12 screw from the side.
+* **Layout:** board bottom left (USB‑C through the left wall), battery
+  bottom right, amp between the card guide and the speaker – the right side
+  stays free for the carrying handle.
 * **Wi‑Fi antenna:** 10 mm free space between the ESP32 antenna and the
-  battery, checked by the fit check.
+  battery, checked by the fit check. Route the battery lead along the top
+  edge of the board, not across the antenna end.
 * **Cartridge slot:** the card slides in from the top as before, but the
   channel floor is now a separate *NFC carrier* plate. The RC522 is mounted
   back-side-up directly behind it, so the tag is ~3 mm from the antenna.
@@ -164,8 +168,8 @@ The STL files in `output/stl/` are already rotated into print orientation.
    wall, and pressing hard lands on the well floor right after the switch has
    clicked, so the encoder is never the part that takes the hit.
 6. **LED:** press it into the holder tube from inside, a drop of hot glue.
-7. **Body:** press the LOLIN board into the cradle, USB‑C through the wall
-   opening. Stick the amp into its frame with foam tape. Put the battery into
+7. **Body:** press the LOLIN board into the cradle, USB‑C through the opening
+   in the left wall. Stick the amp into its frame with foam tape. Put the battery into
    its pocket (foam tape, never squeeze or pierce a LiPo).
 8. Wire everything (table above), flash a test firmware, test.
 9. Close with 4 × M3 × 12 from the back.

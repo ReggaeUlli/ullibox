@@ -8,7 +8,26 @@ for a story that is already sitting in grandma's basement.
 
 **Website:** [English](https://reggaeulli.github.io/ullibox/en/) · [Deutsch](https://reggaeulli.github.io/ullibox/)
 
-![Ullibox prototype 1](doc/proto1_front.png)
+![Three Ullibox themes: plain arch, excavator, elephant](doc/themes.png)
+
+## Make it yours
+
+The Ullibox is meant to be remixed. The electronics inside always stay the
+same – the outside is up to you:
+
+- **Paint it.** Print the case in white and paint it. The three themes above
+  (plain arch, excavator, elephant) have shallow engraved lines as painting
+  guides; the colours are just ideas.
+- **Remix a theme.** Each theme is a few lines of Python: the handle outline,
+  some engraved lines, the knob decoration. Copy one and make it a dinosaur,
+  a fire engine or a cat.
+- **Design a whole new case.** In build123d, or in any CAD program
+  (Fusion, Onshape, FreeCAD, Blender): `ullibox_assembly.step` in every release
+  shows exactly where every part sits, and the automatic fit check tells you
+  if something collides.
+
+How to do it: [doc/design-your-own.md](doc/design-your-own.md). Made
+something? Open an issue with a photo – the best designs get added here.
 
 ## Don't want to build it yourself?
 
@@ -46,14 +65,11 @@ USB-C ──► LOLIN S3 Pro ──┬── SPI ──┬── microSD (onboar
                          └── GPIO ──── RGB status LED
 ```
 
-Case: 146 × 100 × 30 mm plus a carrying handle on the right (about 200 mm
-wide with it), body + front plate in PETG, no supports, and a soft TPU bumper.
+Case: 146 × 100 × 30 mm plus a full-height carrying handle on the right
+(about 180–188 mm wide with it), printed in one piece with the body; front
+plate in PETG, no supports, and a soft TPU bumper. USB-C is on the left side.
 The cartridge disappears completely in the slot like on a Game Boy, the volume
-knob sits in a well. Three themes to print in white and paint – plain arch,
-excavator, elephant:
-
-![Themes](doc/themes.png) Firmware:
-PlatformIO project in [firmware/](firmware/).
+knob sits in a well. Firmware: PlatformIO project in [firmware/](firmware/).
 
 ## Development
 

@@ -123,14 +123,14 @@ SPK_HOLE_PITCH = 32.5  # M2.5 holes, square pattern
 SPK_FRAME_T = 3.0  # max. frame thickness at the mounting holes
 SPK_PEG_D = 2.3  # heat-stake pegs through the frame holes (no screws)
 SPK_GASKET = 1.5  # spacer / seal between front plate and speaker
-SPK_X0, SPK_Y0 = 98.0, 54.0
+SPK_X0, SPK_Y0 = 96.8, 54.0
 SPK_C = (SPK_X0 + SPK / 2, SPK_Y0 + SPK / 2)
 GRILLE_D, GRILLE_HOLE, GRILLE_PITCH = 33.0, 2.4, 4.0
 
 # Battery: any 50 x 60 mm LiPo pouch with JST-PH and protection board ------
 # Reference: PKCELL LP785060 2500 mAh, max. 63 x 51 x 8.1 mm. Also fits the
 # common 755060 (3000 mAh, 7.5 x 50 x 60) and 805060 (8 x 50 x 60) packs.
-BAT_X0, BAT_Y0 = 4.0, 4.0
+BAT_X0, BAT_Y0 = X_IN1 - 1.6 - 63.5, 4.0  # bottom right (clear of the rounded inner corner)
 BAT_L, BAT_W, BAT_T = 63.5, 51.5, 8.6
 
 # LOLIN S3 Pro (ESP32-S3, USB-C, microSD, LiPo charger), 65.3 x 25.4 -------
@@ -139,8 +139,9 @@ MCU_PCB_T = 1.6
 MCU_STANDOFF = 3.0
 MCU_TOP_H = 6.0  # tallest top-side part (battery JST plug)
 MCU_BOT_H = 2.5
-MCU_X1 = X_IN1 - 0.6  # USB-C end close to the right wall
-MCU_X0 = MCU_X1 - MCU_L
+# USB-C on the LEFT side, so the whole right side is free for the handle
+MCU_X0 = X_IN0 + 0.6  # USB-C end close to the left wall
+MCU_X1 = MCU_X0 + MCU_L  # antenna end
 MCU_Y0 = 5.0
 MCU_Z_PCB = FLOOR + MCU_STANDOFF
 USB_C = (MCU_Y0 + MCU_W / 2, MCU_Z_PCB + MCU_PCB_T + 1.6)  # (y, z) centre
@@ -149,8 +150,8 @@ USB_RECESS = (15.0, 10.0)  # outside pocket for the plug over-mould
 USB_RECESS_DEPTH = 1.4  # leaves 1.0 mm of wall around the receptacle
 
 # MAX98357A breakout (19.4 x 17.8, with screw terminal) ---------------------
-AMP_X0, AMP_Y0 = 102.0, 34.0
-AMP_L, AMP_W, AMP_H = 19.4, 17.8, 12.0
+AMP_X0, AMP_Y0 = 79.8, 59.0  # between card guide and speaker, turned 90 degrees
+AMP_L, AMP_W, AMP_H = 17.8, 19.4, 12.0
 
 # Buttons: printed caps on 12 x 12 x 7.3 mm tactile switches ---------------
 BUTTON_Y = 24.0
@@ -195,7 +196,7 @@ KNOB_SCREW_L = 12.0
 LED = (80.0, 24.0)
 
 # Screws front plate <-> body: M3 x 12 countersunk from the back -----------
-SCREWS = [(6.6, 62.0), (140.0, 44.0), (88.0, 93.0), (88.0, 41.0)]
+SCREWS = [(6.6, 62.0), (140.4, 59.6), (88.0, 93.0), (73.5, 41.0)]
 
 # Wi-Fi: keep metal (battery, speaker, amp) away from the module antenna,
 # which sits at the end of the board opposite the USB-C port.
@@ -217,8 +218,8 @@ BUMPER_R = 2.5  # rounding of the outer edges
 #   bagger   excavator arm with bucket, the volume knob is a track wheel
 #   elefant  elephant trunk, the speaker is the ear, the volume knob a foot
 THEMES = ("basis", "bagger", "elefant")
-HANDLE_T = 20.0  # thickness (along the depth of the box)
-HANDLE_R = 5.0  # rounding of the edges you hold
+HANDLE_T = 27.6  # full depth of the body, flush with its front edge
+HANDLE_R = 6.0  # rounding of the edges you hold
 HANDLE_X0 = W - 1.5  # handle starts inside the right wall
 DECOR_DEPTH = 0.5  # engraved painting guides
 DECOR_W = 1.0
@@ -322,7 +323,7 @@ def mcu_keepout() -> Part:
 	# bottom-side parts; the outer 2.5 mm at both ends rest on the cradle ribs
 	board = board + block(MCU_X0 + 2.5, MCU_Y0, z_pcb - MCU_BOT_H, MCU_X1 - 2.5, MCU_Y0 + MCU_W, z_pcb)
 	usb_y, usb_z = USB_C
-	receptacle = block(MCU_X1 - 7.5, usb_y - 4.5, usb_z - 1.65, MCU_X1 + 0.5, usb_y + 4.5, usb_z + 1.65)
+	receptacle = block(MCU_X0 - 0.5, usb_y - 4.5, usb_z - 1.65, MCU_X0 + 7.5, usb_y + 4.5, usb_z + 1.65)
 	return board + receptacle
 
 
@@ -330,14 +331,14 @@ def antenna_clearance() -> Part:
 	"""No metal (battery, amp, speaker, wires bundles) near the Wi-Fi antenna."""
 	z0 = FLOOR
 	z1 = MCU_Z_PCB + MCU_PCB_T + 8.0
-	return block(MCU_X0 - ANTENNA_CLEAR, MCU_Y0, z0, MCU_X0 + ANTENNA_LEN, MCU_Y0 + MCU_W, z1)
+	return block(MCU_X1 - ANTENNA_LEN, MCU_Y0, z0, MCU_X1 + ANTENNA_CLEAR, MCU_Y0 + MCU_W, z1)
 
 
 def usb_plug_keepout() -> Part:
 	"""USB-C plug: metal shell inside the wall, over-mould outside."""
 	usb_y, usb_z = USB_C
-	shell = block(MCU_X1 + 0.5, usb_y - 4.2, usb_z - 1.3, W - USB_RECESS_DEPTH, usb_y + 4.2, usb_z + 1.3)
-	overmold = block(W - USB_RECESS_DEPTH, usb_y - 6.0, usb_z - 3.2, W + 25, usb_y + 6.0, usb_z + 3.2)
+	shell = block(USB_RECESS_DEPTH, usb_y - 4.2, usb_z - 1.3, MCU_X0 - 0.5, usb_y + 4.2, usb_z + 1.3)
+	overmold = block(-25, usb_y - 6.0, usb_z - 3.2, USB_RECESS_DEPTH, usb_y + 6.0, usb_z + 3.2)
 	return shell + overmold
 
 
@@ -405,23 +406,24 @@ def handle_outline(theme: str) -> list:
 	"""2D faces of the handle (they may overlap); x < HANDLE_X0 is cut off."""
 	x0 = HANDLE_X0
 	if theme == "basis":
-		outer = Pos(W + 5, 60.5) * RectangleRounded(70, 65, 22)
-		hole = Pos(W + 8, 60.5) * RectangleRounded(36, 41, 11)
+		# full height, short and chunky: 32 mm out, 13 mm arch, 19 mm gap
+		outer = Pos(W - 3, 50.5) * RectangleRounded(70, 85, 18)
+		hole = Pos(W, 50.5) * RectangleRounded(38, 57, 9)
 		return [outer - hole]
 	if theme == "bagger":
-		elbow, wrist = (W + 28, 99), (W + 46, 58)
+		elbow, wrist = (W + 20, 97), (W + 29, 48)
 		return [
-			slot2d((x0, 86), elbow, 13),  # boom
-			slot2d(elbow, wrist, 12),  # stick
-			slot2d((x0, 34), (W + 32, 34), 12),  # lower arm back to the box
-			Pos(*elbow) * Circle(7.5),
-			Pos(*wrist) * Circle(7.5),
-			Polygon((W + 26, 40), (W + 28, 28), (W + 46, 26), (W + 57, 40), (W + 56, 60), (W + 36, 64), align=None),  # bucket
+			slot2d((x0, 85), elbow, 14),  # boom
+			slot2d(elbow, wrist, 13),  # stick
+			slot2d((x0, 17), (W + 22, 17), 14),  # lower arm back to the box
+			Pos(*elbow) * Circle(8),
+			Pos(*wrist) * Circle(8),
+			Polygon((W + 18, 26), (W + 20, 12), (W + 32, 11), (W + 40, 26), (W + 38, 48), (W + 24, 52), align=None),  # bucket
 		]
 	if theme == "elefant":
 		# trunk: one smooth curve out of the head, down and back to the box
-		pts = [(x0, 85), (W + 20, 96), (W + 40, 88), (W + 48, 68), (W + 42, 46), (W + 26, 35), (W + 10, 36), (x0, 38)]
-		trunk = offset(Spline(*[Vector(x, y, 0) for x, y in pts]), 7.5, side=Side.BOTH)
+		pts = [(x0, 84), (W + 14, 95), (W + 28, 88), (W + 34, 62), (W + 30, 38), (W + 20, 23), (W + 8, 19), (x0, 20)]
+		trunk = offset(Spline(*[Vector(x, y, 0) for x, y in pts]), 8.0, side=Side.BOTH)
 		return [make_face(trunk)]
 	raise ValueError(f"unknown theme {theme!r}")
 
@@ -433,7 +435,12 @@ def build_handle(theme: str) -> Part:
 		solid = extrude(face & keep, HANDLE_T)
 		handle = solid if handle is None else handle + solid
 	top = [e for e in handle.edges().group_by(Axis.Z)[-1] if e.center().X > HANDLE_X0 + 0.3]
-	handle = fillet(top, HANDLE_R)
+	for r in (HANDLE_R, HANDLE_R - 1, HANDLE_R - 2):  # largest rounding the shape allows
+		try:
+			handle = fillet(top, r)
+			break
+		except (ValueError, Exception):
+			continue
 	try:  # 45 degree bottom edge: no elephant foot, prints without support
 		handle = chamfer([e for e in handle.edges().group_by(Axis.Z)[0] if e.center().X > HANDLE_X0 + 0.3], 1.0)
 	except Exception:
@@ -475,31 +482,32 @@ def build_body(theme: str = "basis") -> Part:
 	# card slot through the top wall (open towards the front plate)
 	body = body - block(CH_X0, Y_IN1 - 1, Z_CH0, CH_X1, H + 1, D)
 
-	# USB-C opening in the right wall
+	# USB-C opening in the left wall
 	usb_y, usb_z = USB_C
 	uw, uh = USB_HOLE
-	usb = Pos(X_IN1 - 1, usb_y, usb_z) * Rot(0, 90, 0) * Box(uh, uw, WALL + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+	usb = Pos(-1, usb_y, usb_z) * Rot(0, 90, 0) * Box(uh, uw, WALL + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
 	usb = fillet(usb.edges().filter_by(Axis.X), 2.5)
 	body = body - usb
 	# outside recess: brings the receptacle within ~1 mm of the surface so
 	# that the cable plug engages fully
 	rw, rh = USB_RECESS
-	recess = Pos(W - USB_RECESS_DEPTH, usb_y, usb_z) * Rot(0, 90, 0) * Box(rh, rw, 5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+	recess = Pos(-5 + USB_RECESS_DEPTH, usb_y, usb_z) * Rot(0, 90, 0) * Box(rh, rw, 5, align=(Align.CENTER, Align.CENTER, Align.MIN))
 	body = body - fillet(recess.edges().filter_by(Axis.X), 3.0)
 
-	# battery fence (left and bottom are the body walls)
+	# battery fence (right and bottom are the body walls); the left fence
+	# stops above the antenna end of the board
 	f_h = FLOOR + 6.0
-	body = body + block(BAT_X0, BAT_Y0 + BAT_W + 0.4, FLOOR - 0.1, BAT_X0 + 36, BAT_Y0 + BAT_W + 1.6, f_h)
-	body = body + block(BAT_X0 + BAT_L + 0.4, BAT_Y0, FLOOR - 0.1, BAT_X0 + BAT_L + 1.6, BAT_Y0 + BAT_W, f_h)
+	body = body + block(BAT_X0 + 20, BAT_Y0 + BAT_W + 0.4, FLOOR - 0.1, BAT_X0 + BAT_L - 8, BAT_Y0 + BAT_W + 1.4, f_h)
+	body = body + block(BAT_X0 - 1.6, MCU_Y0 + MCU_W + 0.5, FLOOR - 0.1, BAT_X0 - 0.4, BAT_Y0 + BAT_W, f_h)
 
 	# LOLIN S3 Pro cradle: end ribs carry the board, side fences locate it
 	y0, y1 = MCU_Y0, MCU_Y0 + MCU_W
 	body = body + block(MCU_X0, y0, FLOOR - 0.1, MCU_X0 + 2.5, y1, MCU_Z_PCB)
 	body = body + block(MCU_X1 - 2.5, y0, FLOOR - 0.1, MCU_X1, y1, MCU_Z_PCB)
 	fence_top = MCU_Z_PCB + MCU_PCB_T + 1.0
-	body = body + block(MCU_X0 - 1.6, y0 - 1.6, FLOOR - 0.1, MCU_X0 - 0.4, y1 + 1.6, fence_top)
+	body = body + block(MCU_X1 + 0.4, y0 - 1.6, FLOOR - 0.1, MCU_X1 + 1.6, y1 + 1.6, fence_top)
 	for ya, yb in ((y0 - 1.6, y0 - 0.4), (y1 + 0.4, y1 + 1.6)):
-		body = body + block(MCU_X0 + 8, ya, FLOOR - 0.1, MCU_X1 - 12, yb, fence_top)
+		body = body + block(MCU_X0 + 12, ya, FLOOR - 0.1, MCU_X1 - 8, yb, fence_top)
 
 	# low locating frame for the amplifier (stick it down with foam tape)
 	frame = block(AMP_X0 - 1.6, AMP_Y0 - 1.6, FLOOR - 0.1, AMP_X0 + AMP_L + 1.6, AMP_Y0 + AMP_W + 1.6, FLOOR + 1.5)
@@ -713,10 +721,10 @@ def build_bumper() -> Part:
 	# USB-C: same opening as the recess in the body, so the plug reaches in
 	usb_y, usb_z = USB_C
 	rw, rh = USB_RECESS
-	hole = Pos(W - 1, usb_y, usb_z) * Rot(0, 90, 0) * Box(rh, rw, t + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+	hole = Pos(-t - 1, usb_y, usb_z) * Rot(0, 90, 0) * Box(rh, rw, t + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
 	bumper = bumper - fillet(hole.edges().filter_by(Axis.X), 3.0)
-	# open on the right above the USB-C port: the handle protects that side
-	bumper = bumper - block(W - R_CORNER - 1, usb_y + rw / 2 + 2, -BUMPER_LIP_T - 1, W + t + 1, H + t + 1, D + BUMPER_LIP_T + 1)
+	# open on the right above the lower corner: the handle protects that side
+	bumper = bumper - block(W - R_CORNER - 1, R_CORNER, -BUMPER_LIP_T - 1, W + t + 1, H + t + 1, D + BUMPER_LIP_T + 1)
 	return bumper
 
 

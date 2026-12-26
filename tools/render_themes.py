@@ -42,10 +42,10 @@ SCHEMES = {
 		"regions": [
 			("front_plate", prism(Pos(73.5, 24.5) * RectangleRounded(137, 41, 20.4)), "#5a5a66"),  # crawler track
 			("front_plate", prism(Pos(44.5, 75) * Rectangle(61, 50)), "#e9edf2"),  # cab
-			("body", prism(Polygon((W + 26, 40), (W + 28, 28), (W + 46, 26), (W + 57, 40), (W + 56, 60), (W + 36, 64), align=None)), "#8d939b"),  # bucket
-			("body", prism(Pos(W + 15, 34) * Rectangle(26, 14)), "#c9ced6"),  # hydraulic arm
-			("body", prism(Pos(W + 28, 99) * Circle(4.5)), "#4a4a55"),  # pins
-			("body", prism(Pos(W + 46, 58) * Circle(4.5)), "#4a4a55"),
+			("body", prism(Polygon((W + 18, 26), (W + 20, 12), (W + 32, 11), (W + 40, 26), (W + 38, 48), (W + 24, 52), align=None)), "#8d939b"),  # bucket
+			("body", prism(Pos(W + 9, 17) * Rectangle(18, 16)), "#c9ced6"),  # hydraulic arm
+			("body", prism(Pos(W + 20, 97) * Circle(4.5)), "#4a4a55"),  # pins
+			("body", prism(Pos(W + 29, 48) * Circle(4.5)), "#4a4a55"),
 			("volume_knob", prism(Pos(*hd.ENC) * Circle(11)), "#f6c453"),  # hub
 		],
 	},
@@ -55,7 +55,7 @@ SCHEMES = {
 			("front_plate", prism(Pos(hd.SPK_C[0] - 6, hd.SPK_C[1]) * Ellipse(24, 23)), "#f6c1cf"),  # ear
 			("front_plate", prism(Pos(138.5, 87) * Circle(2.6)), "#2f2a3d"),  # eye
 			("front_plate", prism(Pos(139.3, 87.8) * Circle(0.8)), "#ffffff"),
-			("body", prism(Pos(W + 6, 37) * Rectangle(12, 20)), "#f6c1cf"),  # trunk tip
+			("body", prism(Pos(W + 5, 20) * Rectangle(10, 20)), "#f6c1cf"),  # trunk tip
 		]
 		+ [("volume_knob", prism(Pos(hd.ENC[0] + 12 * c, hd.ENC[1] + 12 * s) * Circle(2.9)), "#fff6e5") for c, s in ((-0.53, -0.848), (0, -1), (0.53, -0.848))],
 	},
