@@ -57,6 +57,13 @@ See [parts-list.md](parts-list.md).
 
 ## Wiring
 
+![Wiring diagram](wiring/ullibox.png)
+
+The diagram is drawn with [WireViz](https://github.com/wireviz/WireViz) from
+[wiring/ullibox.yml](wiring/ullibox.yml) – change the YAML and run
+`wireviz doc/wiring/ullibox.yml` (needs Graphviz) to update it. Wire colours
+are suggestions; GND is always black, power red.
+
 All signals are 3.3 V. The SPI bus is shared between the board's own microSD
 slot and the RC522.
 

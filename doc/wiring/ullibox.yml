@@ -1,0 +1,144 @@
+# Ullibox wiring – rendered with WireViz (https://github.com/wireviz/WireViz)
+#   pip install wireviz   (needs Graphviz)
+#   wireviz doc/wiring/ullibox.yml
+# Pin numbers match doc/prototype-1.md#wiring and firmware/include/config.h.
+
+options:
+  bgcolor: WH
+  bgcolor_node: WH
+  color_mode: full
+  fontname: Arial
+
+connectors:
+  Board:
+    type: LOLIN S3 Pro (ESP32-S3)
+    subtype: pin headers
+    bgcolor: '#e6e4ee'
+    pins: [3V3, GND, VIN (USB 5 V), IO1, IO2, IO4, IO5, IO6, IO7, IO8, IO9, IO10, IO11, IO12, IO13, IO14, IO15, IO16, IO17, IO18, IO21, IO47]
+    notes: USB-C points to the left wall. Battery plugs into the JST connector on the board.
+
+  Battery:
+    type: LiPo 3.7 V 2500 mAh
+    subtype: with protection board
+    bgcolor: '#f4d58d'
+    pinlabels: [BAT+, BAT-]
+    notes: Plugs into the board's JST-PH connector. A Y-pigtail in this lead feeds the amp and the battery divider.
+
+  RC522:
+    type: RC522 NFC reader
+    subtype: 3.3 V only!
+    bgcolor: '#c3b2ea'
+    pinlabels: [SDA, SCK, MOSI, MISO, GND, RST, 3.3V]
+    notes: 100 kΩ from SDA to 3.3V (solder it right on the reader). IRQ stays free.
+
+  Amp:
+    type: MAX98357A amplifier
+    bgcolor: '#f29a8c'
+    pinlabels: [LRC, BCLK, DIN, SD, GND, VIN, SPK+, SPK-]
+    notes: 470 µF capacitor across VIN / GND (mind the polarity). GAIN stays free.
+
+  Speaker:
+    type: Speaker 4 Ω 3 W
+    bgcolor: '#f29a8c'
+    pinlabels: [+, '-']
+
+  Buttons:
+    type: Button board
+    subtype: perfboard with 2 tactile switches
+    bgcolor: '#8fbfe6'
+    pinlabels: [Play, Pause, GND]
+    notes: Each switch between its pin and GND.
+
+  Encoder:
+    type: EC11 rotary encoder
+    subtype: with push switch
+    bgcolor: '#9fd8b5'
+    pinlabels: [A, B, C (GND), SW, SW (GND)]
+
+  LED:
+    type: RGB LED 5 mm
+    subtype: common cathode
+    bgcolor: '#ffffff'
+    pinlabels: [R, G, B, K (longest leg)]
+    notes: One 68 Ω resistor in each colour lead (R, G, B).
+
+  Sense:
+    type: Sense board
+    subtype: small perfboard, 6 × 100 kΩ + 100 nF
+    bgcolor: '#fbe3a0'
+    pinlabels: [BAT/2 out, USB sense out, VIN in, GND, BAT+ in]
+    notes: |-
+      Battery: BAT+ → 100 k → out → 100 k → GND, 100 nF from out to GND.
+      USB: VIN → 2 × 100 k in parallel → out → 100 k → GND.
+
+cables:
+  W_spi:
+    category: bundle
+    colors: [YE, OG, GN, BU, BK, VT, RD]
+    show_name: false
+    notes: to the NFC reader
+  W_i2s:
+    category: bundle
+    colors: [YE, OG, GN, BU, BK]
+    show_name: false
+    notes: to the amplifier
+  W_spk:
+    category: bundle
+    colors: [RD, BK]
+    show_name: false
+  W_pwr:
+    category: bundle
+    colors: [RD, BK]
+    show_name: false
+    notes: from the battery Y-pigtail
+  W_btn:
+    category: bundle
+    colors: [OG, BU, BK]
+    show_name: false
+  W_enc:
+    category: bundle
+    colors: [YE, GN, BK, VT, BK]
+    show_name: false
+  W_led:
+    category: bundle
+    colors: [RD, GN, BU, BK]
+    show_name: false
+    notes: 68 Ω in R, G and B
+  W_sense:
+    category: bundle
+    colors: [WH, GY, PK, BK]
+    show_name: false
+  W_sense_bat:
+    category: bundle
+    colors: [RD]
+    show_name: false
+    notes: BAT+ from the battery Y-pigtail
+
+connections:
+  - - Board: [IO10, IO12, IO11, IO13, GND, IO9, 3V3]
+    - W_spi: [1-7]
+    - RC522: [SDA, SCK, MOSI, MISO, GND, RST, 3.3V]
+  - - Board: [IO16, IO15, IO17, IO18, GND]
+    - W_i2s: [1-5]
+    - Amp: [LRC, BCLK, DIN, SD, GND]
+  - - Amp: [SPK+, SPK-]
+    - W_spk: [1-2]
+    - Speaker: [+, '-']
+  - - Battery: [BAT+, BAT-]
+    - W_pwr: [1-2]
+    - Amp: [VIN, GND]
+  - - Board: [IO4, IO5, GND]
+    - W_btn: [1-3]
+    - Buttons: [Play, Pause, GND]
+  - - Board: [IO6, IO7, GND, IO8, GND]
+    - W_enc: [1-5]
+    - Encoder: [A, B, C (GND), SW, SW (GND)]
+  - - Board: [IO14, IO21, IO47, GND]
+    - W_led: [1-4]
+    - LED: [R, G, B, K (longest leg)]
+  - - Board: [IO1, IO2, VIN (USB 5 V), GND]
+    - W_sense: [1-4]
+    - Sense: [BAT/2 out, USB sense out, VIN in, GND]
+  - - Battery: [BAT+]
+    - W_sense_bat: [1]
+    - Sense: [BAT+ in]
