@@ -156,6 +156,11 @@ The STL files in `output/stl/` are already rotated into print orientation.
 
 ## Assembly
 
+The illustrated step-by-step version is the
+[build guide](https://reggaeulli.github.io/ullibox/bauplan/) (source in
+[build-guide/](build-guide/), pictures rendered from the CAD with
+`tools/render_steps.py`).
+
 1. **RC522:** do *not* fit the pin header. Solder 8 cm wires into the header
    holes **from the component side** and keep the back flat. Push the board
    (back side first) onto the four pegs of the NFC carrier and melt the peg

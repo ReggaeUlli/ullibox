@@ -47,7 +47,7 @@ Everything in this repository stays free.
 | 2. Print the case | STL files from the latest [release](https://github.com/ReggaeUlli/ullibox/releases), or build them yourself from [hardware-design.py](hardware-design.py) (see [Development](#development)). Print settings: [doc/prototype-1.md](doc/prototype-1.md#printing) |
 | 3. Solder | [Wiring diagram](doc/wiring/ullibox.png) ([SVG](doc/wiring/ullibox.svg)) and the pin table in [doc/prototype-1.md](doc/prototype-1.md#wiring) |
 | 4. Flash the firmware | [firmware/README.md](firmware/README.md#flashing) – `ullibox-firmware-full.bin` from the latest release, flashed from the browser or with esptool |
-| 5. Assemble | [doc/prototype-1.md](doc/prototype-1.md#assembly) – a photo guide follows after the first build |
+| 5. Assemble | Step-by-step [build guide](https://reggaeulli.github.io/ullibox/bauplan/) with pictures and parts per step ([source](doc/build-guide/)) – a photo and video guide follows after the first build |
 
 Then plug the box into a computer via USB-C, copy your audio files onto it and
 link them to a card – see [firmware/README.md](firmware/README.md#using-the-box).
