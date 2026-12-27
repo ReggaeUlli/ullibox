@@ -45,7 +45,7 @@ Everything in this repository stays free.
 |---|---|
 | 1. Order parts | [doc/parts-list.md](doc/parts-list.md) |
 | 2. Print the case | STL files from the latest [release](https://github.com/ReggaeUlli/ullibox/releases), or build them yourself from [hardware-design.py](hardware-design.py) (see [Development](#development)). Print settings: [doc/prototype-1.md](doc/prototype-1.md#printing) |
-| 3. Solder | Wiring diagram coming soon – until then the pin table in [doc/prototype-1.md](doc/prototype-1.md#wiring) |
+| 3. Solder | [Wiring diagram](doc/wiring/ullibox.png) ([SVG](doc/wiring/ullibox.svg)) and the pin table in [doc/prototype-1.md](doc/prototype-1.md#wiring) |
 | 4. Flash the firmware | [firmware/README.md](firmware/README.md#flashing) – `ullibox-firmware-full.bin` from the latest release, flashed from the browser or with esptool |
 | 5. Assemble | [doc/prototype-1.md](doc/prototype-1.md#assembly) – a photo guide follows after the first build |
 
