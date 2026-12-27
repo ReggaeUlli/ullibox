@@ -19,22 +19,14 @@ for a story that is already sitting in grandma's basement.
 
 ## Make it yours
 
-The Ullibox is meant to be remixed. The electronics inside always stay the
-same – the outside is up to you:
+- **Paint it.** Print the case in white and paint it – a great thing to do
+  together with the kids. The themes above have engraved lines as painting
+  guides.
+- **Design a new case.** The electronics inside always stay the same, the
+  outside is up to you – in build123d or any CAD program. See
+  [doc/design-your-own.md](doc/design-your-own.md).
 
-- **Paint it.** Print the case in white and paint it. The three themes above
-  (plain arch, excavator, elephant) have shallow engraved lines as painting
-  guides; the colours are just ideas.
-- **Remix a theme.** Each theme is a few lines of Python: the handle outline,
-  some engraved lines, the knob decoration. Copy one and make it a dinosaur,
-  a fire engine or a cat.
-- **Design a whole new case.** In build123d, or in any CAD program
-  (Fusion, Onshape, FreeCAD, Blender): `ullibox_assembly.step` in every release
-  shows exactly where every part sits, and the automatic fit check tells you
-  if something collides.
-
-How to do it: [doc/design-your-own.md](doc/design-your-own.md). Made
-something? Open an issue with a photo – the best designs get added here.
+Made something? Open an issue with a photo.
 
 ## Don't want to build it yourself?
 
@@ -60,23 +52,6 @@ Then plug the box into a computer via USB-C, copy your audio files onto it and
 link them to a card – see [firmware/README.md](firmware/README.md#using-the-box).
 
 Please only put recordings on the box that you own or that are freely available.
-
-### How it fits together
-
-```
-USB-C ──► LOLIN S3 Pro ──┬── SPI ──┬── microSD (onboard)
-          (ESP32-S3,     │         └── RC522 NFC reader ◄── card (NTAG215)
-           charger) ◄─── LiPo 2500 mAh
-                         ├── I²S ───── MAX98357A amp ── 4 Ω speaker
-                         ├── GPIO ──── play/pause buttons, volume knob (EC11)
-                         └── GPIO ──── RGB status LED
-```
-
-Case: 146 × 100 × 30 mm plus a full-height carrying handle on the right
-(about 180–188 mm wide with it), printed in one piece with the body; front
-plate in PETG, no supports, and a soft TPU bumper. USB-C is on the left side.
-The cartridge disappears completely in the slot like on a Game Boy, the volume
-knob sits in a well. Firmware: PlatformIO project in [firmware/](firmware/).
 
 ## Development
 
