@@ -1,0 +1,76 @@
+LOLIN:
+    Name: LOLIN S3 Pro
+    Description: ESP32-S3 board with USB-C, microSD slot and LiPo charger.
+RC522:
+    Name: RC522 NFC reader
+    Description: 13.56 MHz RFID module. Do not solder its pin header.
+Amp:
+    Name: MAX98357A amplifier
+    Description: I²S amplifier breakout (Adafruit 3006 or clone).
+Speaker:
+    Name: speaker 4 Ω 3 W, 40 × 40 mm
+Battery:
+    Name: LiPo 2500 mAh (PKCELL LP785060)
+    Description: With protection board and JST-PH 2.0 plug. Check the polarity against the board!
+Encoder:
+    Name: EC11 rotary encoder
+    Description: With push switch, 15 mm D-shaft, M7 thread.
+Switch:
+    Name: tactile switch 12 × 12 mm
+Perfboard:
+    Name: perfboard
+    Description: One piece 41 × 28 mm for the buttons, one about 20 × 30 mm for the sense board.
+LED:
+    Name: RGB LED 5 mm, common cathode
+R68:
+    Name: 68 Ω resistor
+R100k:
+    Name: 100 kΩ resistor
+C100n:
+    Name: 100 nF capacitor
+C470u:
+    Name: 470 µF capacitor
+JSTPigtail:
+    Name: JST-PH 2.0 pigtail pair (male + female)
+SD:
+    Name: microSD card 32–64 GB
+NTAG:
+    Name: NTAG215 sticker, 25 mm
+M2:
+    Name: M2 × 6 self-tapping screw
+M3:
+    Name: M3 × 12 countersunk screw
+Wire:
+    Name: silicone wire 26–28 AWG
+Tape:
+    Name: double-sided foam tape
+Body:
+    Name: body (with handle)
+    Description: body_basis.stl, body_bagger.stl or body_elefant.stl
+FrontPlate:
+    Name: front plate
+    Description: front_plate_<theme>.stl
+Knob:
+    Name: volume knob
+    Description: volume_knob_<theme>.stl
+Carrier:
+    Name: NFC carrier
+ButtonPlay:
+    Name: play button
+ButtonPause:
+    Name: pause button
+Cartridge:
+    Name: cartridge
+Bumper:
+    Name: TPU bumper
+SolderingIron:
+    Name: soldering iron
+SideCutter:
+    Name: side cutter
+Screwdriver:
+    Name: small screwdriver
+    Description: To fit your M2 and M3 screws.
+HotGlue:
+    Name: hot glue gun
+Multimeter:
+    Name: multimeter

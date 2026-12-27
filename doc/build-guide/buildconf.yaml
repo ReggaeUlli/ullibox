@@ -1,0 +1,11 @@
+Title: 'Ullibox build guide'
+Authors:
+    - ReggaeUlli
+License: GPL-3.0
+LandingPage: index.md
+CustomCategories:
+    printed:
+        Reuse: False
+        DisplayName: Printed parts
+PageBOMTitle: '#### For this step you need'
+WebsiteRoot: '/ullibox/bauplan/'

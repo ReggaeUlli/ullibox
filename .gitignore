@@ -3,3 +3,6 @@
 *__pycache__
 .python-version
 outputfirmware/.pio/
+doc/build-guide/_build/
+doc/build-guide/_site/
+site/bauplan/
