@@ -1,10 +1,10 @@
 # Ullibox
 
-[![Latest release](https://img.shields.io/github/v/release/ReggaeUlli/ullibox?label=release&color=f29a8c)](https://github.com/ReggaeUlli/ullibox/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/ReggaeUlli/ullibox/release.yml?branch=main&label=build)](https://github.com/ReggaeUlli/ullibox/actions/workflows/release.yml)
-[![Website](https://img.shields.io/github/actions/workflow/status/ReggaeUlli/ullibox/static.yml?branch=main&label=website)](https://reggaeulli.github.io/ullibox/)
+[![Latest release](https://img.shields.io/github/v/release/ReggaeUlli/ullibox?label=release&color=f29a8c&cacheSeconds=3600)](https://github.com/ReggaeUlli/ullibox/releases/latest)
+[![Build](https://github.com/ReggaeUlli/ullibox/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/ReggaeUlli/ullibox/actions/workflows/release.yml)
+[![Website](https://github.com/ReggaeUlli/ullibox/actions/workflows/static.yml/badge.svg?branch=main)](https://reggaeulli.github.io/ullibox/)
 [![Build guide](https://img.shields.io/badge/build%20guide-step%20by%20step-9fd8b5)](https://reggaeulli.github.io/ullibox/bauplan/)
-[![License: GPL-3.0](https://img.shields.io/github/license/ReggaeUlli/ullibox?color=c3b2ea)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-c3b2ea)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-kontakt0r-f4d58d?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/kontakt0r)
 
 A DIY music box for kids that plays the stories you already own. Put an NFC
