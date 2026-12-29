@@ -217,7 +217,8 @@ BUMPER_R = 2.5  # rounding of the outer edges
 #   basis    plain round arch
 #   bagger   excavator arm with bucket, the volume knob is a track wheel
 #   elefant  elephant trunk, the speaker is the ear, the volume knob a foot
-THEMES = ("basis", "bagger", "elefant")
+THEMES = ("bagger", "basis", "elefant")
+DEFAULT_THEME = "bagger"  # used for the assembly, renders and the viewer
 HANDLE_T = 27.6  # full depth of the body, flush with its front edge
 HANDLE_R = 6.0  # rounding of the edges you hold
 HANDLE_X0 = W - 1.5  # handle starts inside the right wall
@@ -472,7 +473,7 @@ def decor_lines(theme: str) -> list[Part]:
 	return cuts
 
 
-def build_body(theme: str = "basis") -> Part:
+def build_body(theme: str = DEFAULT_THEME) -> Part:
 	"""Back shell: floor + four walls, printed floor-down without supports."""
 	outer = slab(0, 0, W, H, 0, Z_PANEL, R_CORNER)
 	outer = fillet(outer.edges().group_by(Axis.Z)[0], R_EDGE)
@@ -537,7 +538,7 @@ def speaker_grille() -> list[Part]:
 	return holes
 
 
-def build_front_plate(theme: str = "basis") -> Part:
+def build_front_plate(theme: str = DEFAULT_THEME) -> Part:
 	"""Front plate with everything that is mounted to it; printed face-down."""
 	plate = slab(0, 0, W, H, Z_PANEL, D, R_CORNER)
 	plate = fillet(plate.edges().group_by(Axis.Z)[-1], R_EDGE)
@@ -646,7 +647,7 @@ def build_button(name: str, x: float) -> Part:
 	return part
 
 
-def build_knob(theme: str = "basis") -> Part:
+def build_knob(theme: str = DEFAULT_THEME) -> Part:
 	x, y = ENC
 	z_floor = Z_ENC + PANEL  # top of the well floor
 	z0 = z_floor + KNOB_PUSH_STOP
@@ -736,7 +737,7 @@ def build_bumper() -> Part:
 THEMED = ("body", "front_plate", "volume_knob")
 
 
-def build_printed_parts(theme: str = "basis") -> dict[str, Part]:
+def build_printed_parts(theme: str = DEFAULT_THEME) -> dict[str, Part]:
 	parts = {
 		"body": build_body(theme),
 		"front_plate": build_front_plate(theme),
@@ -844,7 +845,7 @@ def main(argv=None):
 	parser.add_argument("--no-show", action="store_true", help="do not send the model to the OCP CAD viewer")
 	parser.add_argument("--check-only", action="store_true", help="only run the fit check")
 	parser.add_argument("--no-detail", action="store_true", help="skip the detailed STEP models")
-	parser.add_argument("--theme", choices=THEMES, default="basis", help="theme for the assembly and the viewer")
+	parser.add_argument("--theme", choices=THEMES, default=DEFAULT_THEME, help="theme for the assembly and the viewer")
 	args = parser.parse_args(argv)
 
 	printed = build_printed_parts(args.theme)
