@@ -21,7 +21,7 @@ Perfboard:
     Name: perfboard
     Description: One piece 41 × 28 mm for the buttons, one about 20 × 30 mm for the sense board.
 LED:
-    Name: RGB LED 5 mm, common cathode
+    Name: RGB LED 5 mm, common anode
 R68:
     Name: 68 Ω resistor
 R100k:

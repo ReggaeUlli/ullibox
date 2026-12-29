@@ -83,7 +83,7 @@ slot and the RC522.
 | Pause button | switch → GND | 5 | internal pull-up, wake from deep sleep |
 | Encoder A / B | EC11 A, B → GND common | 6, 7 | internal pull-ups |
 | Encoder push | EC11 SW → GND | 8 | |
-| Status LED red / green / blue | RGB LED via 3 × 68 Ω | 14, 21, 47 | common cathode → GND, PWM |
+| Status LED red / green / blue | RGB LED via 3 × 68 Ω | 14, 21, 47 | common anode (long leg) → 3V3, PWM, LOW = on |
 | Battery voltage | 100 k / 100 k divider | 1 | ADC1, reads half of V_BAT |
 | USB power sense | divider from the board's **VIN** pin: 2 × 100 k in parallel (top) / 100 k (bottom) | 2 | ~3.2 V when USB is plugged in; wakes the box and shows the charge state |
 
