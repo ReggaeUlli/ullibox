@@ -15,7 +15,7 @@ for a story that is already sitting in grandma's basement.
 
 **Website:** [English](https://reggaeulli.github.io/ullibox/en/) · [Deutsch](https://reggaeulli.github.io/ullibox/)
 
-![Three Ullibox themes: plain arch, excavator, elephant](doc/themes.png)
+![Three Ullibox themes: excavator, plain arch, elephant](doc/themes.png)
 
 ## Make it yours
 

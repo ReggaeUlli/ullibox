@@ -13,8 +13,8 @@
 
 ## Pick a theme {pagestep}
 
-Body, front plate and knob come in three themes: `basis` (plain arch),
-`bagger` (excavator) and `elefant` (elephant). All other parts are the same.
+Body, front plate and knob come in three themes: `bagger` (excavator, the
+default), `basis` (plain arch) and `elefant` (elephant). All other parts are the same.
 Download the STL files from the latest
 [release](https://github.com/ReggaeUlli/ullibox/releases).
 

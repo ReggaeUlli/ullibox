@@ -13,14 +13,14 @@ ASM = ROOT / "output" / "assembly"
 DOC = ROOT / "doc"
 
 COLORS = {
-	"part_body": "#f4d58d",
-	"part_front_plate": "#f8e2a6",
+	"part_body": "#f6c453",
+	"part_front_plate": "#f6c453",
 	"part_nfc_carrier": "#e6e4ee",
 	"part_button_play": "#f29a8c",
 	"part_button_pause": "#8fbfe6",
-	"part_volume_knob": "#9fd8b5",
+	"part_volume_knob": "#4a4a55",
 	"part_cartridge": "#c3b2ea",
-	"part_bumper_tpu": "#f6b8c8",
+	"part_bumper_tpu": "#5a5a66",
 	"elec_battery_3000mAh": "#555555",
 	"elec_lolin_s3_pro": "#7a3fa0",
 	"elec_usb_c_plug": "#222222",
