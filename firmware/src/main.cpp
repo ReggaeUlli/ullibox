@@ -190,7 +190,10 @@ Button btnKnob(PIN_ENC_SW);
 // Status LED
 // ---------------------------------------------------------------------------
 
-uint8_t ledGain(uint8_t v, uint8_t gainPct) { return (uint8_t)min(255, v * gainPct / 100); }
+uint8_t ledGain(uint8_t v, uint8_t gainPct) {
+	uint8_t duty = (uint8_t)min(255, v * gainPct / 100);
+	return LED_COMMON_ANODE ? 255 - duty : duty;  // common anode: LOW = on
+}
 
 void ledSet(uint8_t r, uint8_t g, uint8_t b) {
 	ledcWrite(PIN_LED_R, ledGain(r, LED_GAIN_R));
@@ -659,7 +662,8 @@ void leaveWifiMode() {
 // ---------------------------------------------------------------------------
 
 const gpio_num_t WAKE_PINS[] = {(gpio_num_t)PIN_BTN_PLAY, (gpio_num_t)PIN_BTN_PAUSE, (gpio_num_t)PIN_ENC_SW};
-const gpio_num_t HOLD_LOW_PINS[] = {(gpio_num_t)PIN_AMP_SD, (gpio_num_t)PIN_RC522_RST, (gpio_num_t)PIN_LED_R, (gpio_num_t)PIN_LED_G, (gpio_num_t)PIN_LED_B};
+const gpio_num_t HOLD_LOW_PINS[] = {(gpio_num_t)PIN_AMP_SD, (gpio_num_t)PIN_RC522_RST};
+const gpio_num_t LED_PINS[] = {(gpio_num_t)PIN_LED_R, (gpio_num_t)PIN_LED_G, (gpio_num_t)PIN_LED_B};
 
 void goToSleep() {
 	LOG("going to sleep\n");
@@ -681,7 +685,12 @@ void goToSleep() {
 	for (int p : {PIN_LED_R, PIN_LED_G, PIN_LED_B}) ledcDetach(p);
 	for (gpio_num_t p : HOLD_LOW_PINS) {
 		pinMode(p, OUTPUT);
-		digitalWrite(p, LOW);  // amp off, RC522 hard power-down, LED off
+		digitalWrite(p, LOW);  // amp off, RC522 hard power-down
+		gpio_hold_en(p);
+	}
+	for (gpio_num_t p : LED_PINS) {
+		pinMode(p, OUTPUT);
+		digitalWrite(p, LED_COMMON_ANODE ? HIGH : LOW);  // LED off
 		gpio_hold_en(p);
 	}
 	gpio_deep_sleep_hold_en();

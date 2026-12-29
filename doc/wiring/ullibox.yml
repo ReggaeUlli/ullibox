@@ -57,9 +57,9 @@ connectors:
 
   LED:
     type: RGB LED 5 mm
-    subtype: common cathode
+    subtype: common anode
     bgcolor: '#ffffff'
-    pinlabels: [R, G, B, K (longest leg)]
+    pinlabels: [R, G, B, A (longest leg)]
     notes: One 68 Ω resistor in each colour lead (R, G, B).
 
   Sense:
@@ -101,9 +101,9 @@ cables:
     show_name: false
   W_led:
     category: bundle
-    colors: [RD, GN, BU, BK]
+    colors: [RD, GN, BU, OG]
     show_name: false
-    notes: 68 Ω in R, G and B
+    notes: 68 Ω in R, G and B; long leg to 3V3
   W_sense:
     category: bundle
     colors: [WH, GY, PK, BK]
@@ -133,9 +133,9 @@ connections:
   - - Board: [IO6, IO7, GND, IO8, GND]
     - W_enc: [1-5]
     - Encoder: [A, B, C (GND), SW, SW (GND)]
-  - - Board: [IO14, IO21, IO47, GND]
+  - - Board: [IO14, IO21, IO47, 3V3]
     - W_led: [1-4]
-    - LED: [R, G, B, K (longest leg)]
+    - LED: [R, G, B, A (longest leg)]
   - - Board: [IO1, IO2, VIN (USB 5 V), GND]
     - W_sense: [1-4]
     - Sense: [BAT/2 out, USB sense out, VIN in, GND]

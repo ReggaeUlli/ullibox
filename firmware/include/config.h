@@ -23,7 +23,10 @@ constexpr int PIN_ENC_A = 6;
 constexpr int PIN_ENC_B = 7;
 constexpr int PIN_ENC_SW = 8;
 
-// Status LED, common cathode RGB
+// Status LED, RGB. Common anode (e.g. Adafruit 159): long leg to 3V3, a colour
+// lights up when its pin goes LOW. Set to false for a common-cathode LED
+// (long leg to GND).
+constexpr bool LED_COMMON_ANODE = true;
 constexpr int PIN_LED_R = 14;
 constexpr int PIN_LED_G = 21;
 constexpr int PIN_LED_B = 47;

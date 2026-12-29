@@ -12,7 +12,7 @@ Build guide (wiring, printing, assembly): [prototype-1.md](prototype-1.md)
 | 1 | EC11 rotary encoder with switch, 15 mm D‑shaft, M7 bushing | Snip off the small anti-rotation tab or drill a hole for it |
 | 2 | Tactile switch 12 × 12 × 7.3 mm | |
 | 1 | Perfboard, cut to 41 × 28 mm | For the two switches |
-| 1 | 5 mm RGB LED, **common cathode**, diffused | Status LED. Not a PL9823/WS2812: those need 4.5–6 V, the battery only gives 3.0–4.2 V |
+| 1 | 5 mm RGB LED, **common anode**, diffused (e.g. Adafruit 159, 25-pack) | Status LED. A common-cathode LED works too: set `LED_COMMON_ANODE = false` in `firmware/include/config.h` and wire the long leg to GND. Not a PL9823/WS2812: those need 4.5–6 V, the battery only gives 3.0–4.2 V |
 | 3 | Resistor 68 Ω | LED: one per colour (the firmware balances the brightness) |
 | 1 | microSD card 32–64 GB | FAT32 |
 | 6 | Resistor 100 kΩ | 2 × battery voltage divider, 3 × USB‑power sense divider from the board's VIN pin (2 in parallel on top, 1 at the bottom; charge LED, wake on plug-in), 1 × pull-up on RC522 SDA/CS → 3V3 (keeps the reader off the SPI bus during boot) |

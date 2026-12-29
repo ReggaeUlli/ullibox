@@ -39,7 +39,7 @@ Five wires: BAT/2 out, USB sense out, VIN, GND, BAT+.
 
 Solder one [68 Ω resistors]{Qty: 3} into each colour leg of the
 [RGB LED]{Qty: 1} (R, G, B), shrink tube over them. The longest leg is the
-common cathode: wire to GND.
+common anode: wire it to 3V3 (not GND).
 
 ## NFC reader {pagestep}
 
